@@ -1,13 +1,15 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 /**
  * Mobile nav dropdown on a native <details>, so it stays usable with
  * JavaScript disabled (summary toggles open/closed). JS adds the extras:
- * closing on a tap outside and on Escape. suppressHydrationWarning because
- * the user can toggle it before hydration, which legitimately changes the
- * `open` attribute.
+ * closing on a tap outside, on Escape, on following a link in it and when
+ * the page changes (the layout draws it, so it stays while pages change).
+ * suppressHydrationWarning because the user can toggle it before hydration,
+ * which legitimately changes the `open` attribute.
  */
 export function MobileMenu({
   label,
@@ -20,6 +22,12 @@ export function MobileMenu({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const pathname = usePathname();
+  const close = () => {
+    if (ref.current) ref.current.open = false;
+  };
+
+  useEffect(close, [pathname]);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
@@ -53,6 +61,9 @@ export function MobileMenu({
           so it spans the full width just below the glass. */}
       <nav
         aria-label={navLabel}
+        onClick={(e) => {
+          if (e.target instanceof Element && e.target.closest('a')) close();
+        }}
         className="menu-panel absolute inset-x-0 top-full z-50 flex flex-col gap-5 border-b p-6 font-mono text-sm"
       >
         {children}

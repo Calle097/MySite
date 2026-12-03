@@ -10,7 +10,7 @@ import { CV_PATH } from './site';
 export const PAGES = ['home', 'about', 'playground', 'stack', 'cv'] as const;
 export type Page = (typeof PAGES)[number];
 
-/** The CV is a file: it needs a plain <a>, and a ↓ by its name. */
+/** The CV is a file: a ↓ by its name (SiteLink gives it a plain <a>). */
 export const isFile = (page: Page) => page === 'cv';
 
 export function pageHref(lang: Lang, page: Page) {

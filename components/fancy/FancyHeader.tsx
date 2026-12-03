@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { NAME } from '@/lib/site';
 import { MODE_EVENT } from '@/lib/mode';
 import { stagger } from '@/lib/motion';
+import { SiteLink } from '../SiteLink';
 import { LanguageList, LanguageToggle } from './LanguageList';
 import { NavLink } from './NavLink';
 import type { ChromeLabels, PageLink } from './types';
@@ -17,8 +18,9 @@ import type { ChromeLabels, PageLink } from './types';
  * Menu grows the header sideways across the whole window (app/fancy.css),
  * with the pages in the middle; EN opens the language list under the line.
  * Both close on Escape (the list first), on a click outside, when the
- * window changes size (the measurements no longer hold), and when the
- * version changes.
+ * window changes size (the measurements no longer hold), when the version
+ * changes, and when the page does: the header stays while pages change (the
+ * layout draws it). A link in it closes them at once.
  */
 export function FancyHeader({
   lang,
@@ -38,6 +40,13 @@ export function FancyHeader({
   const langList = useRef<HTMLElement>(null);
   const [extended, setExtended] = useState(false);
   const [langsOpen, setLangsOpen] = useState(false);
+  const pathname = usePathname();
+  const closeBoth = () => {
+    setExtended(false);
+    setLangsOpen(false);
+  };
+
+  useEffect(closeBoth, [pathname]);
 
   // What the CSS needs to grow the header out of its column: the window's
   // width, and how far the column's edge is from the window's.
@@ -68,11 +77,6 @@ export function FancyHeader({
         menuButton.current?.focus();
       }
     };
-    const closeBoth = () => {
-      setExtended(false);
-      setLangsOpen(false);
-    };
-
     document.addEventListener('pointerdown', onPointerDown);
     addEventListener('keydown', onKeyDown);
     addEventListener('resize', closeBoth);
@@ -85,15 +89,9 @@ export function FancyHeader({
     };
   }, [extended, langsOpen]);
 
-  const pageLinks = (staggered: boolean, onClick?: () => void) =>
+  const pageLinks = (staggered: boolean) =>
     links.map((l, i) => (
-      <NavLink
-        key={l.href}
-        href={l.href}
-        file={l.file}
-        style={staggered ? stagger(i) : undefined}
-        onClick={onClick}
-      >
+      <NavLink key={l.href} href={l.href} style={staggered ? stagger(i) : undefined} onClick={closeBoth}>
         {l.label}
       </NavLink>
     ));
@@ -103,9 +101,9 @@ export function FancyHeader({
       ref={header}
       className={['fc-header', 'only-fancy', extended && 'is-extended', langsOpen && 'is-langs-open'].filter(Boolean).join(' ')}
     >
-      <Link href={homeHref} className="fc-name" aria-label={`${NAME}, ${labels.home}`}>
+      <SiteLink href={homeHref} className="fc-name" aria-label={`${NAME}, ${labels.home}`} onClick={closeBoth}>
         {NAME}
-      </Link>
+      </SiteLink>
       <nav className="fc-header-nav" aria-label={labels.pages}>
         {pageLinks(false)}
       </nav>
@@ -133,7 +131,7 @@ export function FancyHeader({
         </button>
       </div>
       <nav id="fc-header-more" className="fc-header-more" aria-label={labels.pages} inert={!extended}>
-        {pageLinks(true, () => setExtended(false))}
+        {pageLinks(true)}
       </nav>
       <nav id="fc-header-langs" ref={langList} className="fc-header-langs" aria-label={labels.language} inert={!langsOpen}>
         <LanguageList lang={lang} onPick={() => setLangsOpen(false)} />

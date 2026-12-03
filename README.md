@@ -20,7 +20,8 @@ pnpm type-check
 
 - `app/(en)/` — English tree, served at the root
 - `app/(it)/it/` — Italian mirror, served under `/it`
-- `components/pages/` — one component per page, rendered by both language trees
+- `components/pages/` — one file per page (its content and its column part),
+  rendered by both language trees
 - `components/` — plain's chrome: header, footer, mobile menu, section header
 - `components/fancy/` — the fancier version's frame: the column, its header,
   the index, the phone menu, the version switch, the light
@@ -62,13 +63,20 @@ JavaScript) and a fancier one, chosen with a switch and remembered in
 `localStorage`. One attribute on `<html>`, `data-mode="fancy"`, set before the
 first paint by an inline script (`lib/mode.ts`), selects it.
 
-Both looks render from the same markup, so nothing flashes on load. Every
-page is wrapped in `components/fancy/PageLayout.tsx`, which plain leaves
-unstyled; the fancier styles in `app/fancy/` restyle the shared markup from
-their own cascade layer, declared last in `app/globals.css`. Markup that only
-one look shows carries `only-plain` or `only-fancy`. The fancier styles hook
-onto `data-part`, `data-entry`, `data-section` and `data-reveal` attributes
-in the page components.
+Both looks render from the same markup, so nothing flashes on load. The
+layout draws every page's frame (`components/fancy/PageFrame.tsx`), which
+plain leaves unstyled; the fancier styles in `app/fancy/` restyle the shared
+markup from their own cascade layer, declared last in `app/globals.css`.
+Markup that only one look shows carries `only-plain` or `only-fancy`. The
+fancier styles hook onto `data-part`, `data-entry`, `data-section` and
+`data-reveal` attributes in the page components.
+
+The fancier version's column stays while pages change: the layout draws its
+header and switch, and each page brings its own part (its title and index)
+through the `@column` slot, a parallel route beside the page. Every link
+inside the site is a `SiteLink` (`components/SiteLink.tsx`): a Next `<Link>`
+to a page, so only the page changes, and a plain `<a>` to a file or an
+anchor.
 
 ## Adding a demo
 
@@ -76,7 +84,9 @@ in the page components.
 2. Page component in `components/pages/<Name>DemoPage.tsx`, wrapped in
    `<DemoLayout>` (the frame both looks use, and the `#embed` marker the
    playground's iframes rely on)
-3. Route files under `app/(en)/demos/<slug>/` and `app/(it)/it/demos/<slug>/`
+3. Route files under `app/(en)/(site)/demos/<slug>/` and
+   `app/(it)/it/(site)/demos/<slug>/`, and a `<DemoColumn>` route for each
+   under `@column/demos/<slug>/` in both trees
 4. Add the slug to `DEMO_SLUGS` and `DEMOS` in `lib/demos.ts` (with `needsJs`:
    the demo frame shows a note when JavaScript is off)
 5. Add `playground.items.<slug>` and any in-demo strings to both dictionaries
@@ -86,9 +96,11 @@ type-check` tells you which. No new CSS is needed for either look.
 
 ## Adding a page
 
-1. Page component in `components/pages/`, wrapped in `<PageLayout>`
-2. Route files in both trees, as for the others: their metadata is
-   `pageMetadata(lang, page)` (`lib/metadata.ts`)
+1. Page component in `components/pages/`, and its column part (a
+   `<PageColumn>` with its title and sections) beside it
+2. Route files in both trees, as for the others: the page (its metadata is
+   `pageMetadata(lang, page)`, `lib/metadata.ts`) and its column under
+   `@column/`
 3. Add it to `PAGES` in `lib/pages.ts`: every menu, the 404's list and the
    sitemap follow
 4. Add `nav.<page>`, `pageDescriptions.<page>` and `notFound.hints.<page>` to

@@ -3,24 +3,24 @@ import { DEMOS, DEMO_SLUGS, type DemoSlug } from '@/lib/demos';
 import { DICTS, type Lang } from '@/lib/i18n';
 import { demoHref, pageHref } from '@/lib/pages';
 import { EmbedMarker } from '../EmbedMarker';
-import { PageLayout } from './PageLayout';
+import { SiteLink } from '../SiteLink';
+import { PageColumn } from './PageColumn';
 
 /**
- * Every demo page. Plain shows the demo alone; the fancier version adds its
- * column (back to the playground, title, caption, what it's built with, an
- * index of every demo) and frames the demo with crop marks. In the
- * playground's frames (#embed) only the demo shows.
+ * A demo page's part of the column (its @column route): back to the
+ * playground, title, caption, what it's built with, and an index of every
+ * demo. Fancier only: plain shows the demo alone.
  */
-export function DemoLayout({ lang, slug, children }: { lang: Lang; slug: DemoSlug; children: ReactNode }) {
+export function DemoColumn({ lang, slug }: { lang: Lang; slug: DemoSlug }) {
   const dict = DICTS[lang];
   const { title, caption } = dict.playground.items[slug];
-  const { tech, source, needsJs } = DEMOS[slug];
+  const { tech, source } = DEMOS[slug];
 
   const hero = (
     <div data-part="hero" className="only-fancy">
-      <a href={`${pageHref(lang, 'playground')}#${slug}`} className="fc-mono fc-back">
+      <SiteLink href={`${pageHref(lang, 'playground')}#${slug}`} className="fc-mono fc-back">
         ← {dict.nav.playground}
-      </a>
+      </SiteLink>
       <h1 className="page-title">{title}</h1>
       <p data-part="blurb">{caption}</p>
       <p data-part="demo-meta">
@@ -33,7 +33,7 @@ export function DemoLayout({ lang, slug, children }: { lang: Lang; slug: DemoSlu
   );
 
   return (
-    <PageLayout
+    <PageColumn
       lang={lang}
       hero={hero}
       index={{
@@ -41,7 +41,21 @@ export function DemoLayout({ lang, slug, children }: { lang: Lang; slug: DemoSlu
         items: DEMO_SLUGS.map((s) => ({ href: demoHref(lang, s), title: dict.playground.items[s].title })),
         current: DEMO_SLUGS.indexOf(slug),
       }}
-    >
+    />
+  );
+}
+
+/**
+ * Every demo page's content: the demo, which the fancier version frames
+ * with crop marks. In the playground's frames (#embed) only the demo shows.
+ */
+export function DemoLayout({ lang, slug, children }: { lang: Lang; slug: DemoSlug; children: ReactNode }) {
+  const dict = DICTS[lang];
+  const { title } = dict.playground.items[slug];
+  const { needsJs } = DEMOS[slug];
+
+  return (
+    <>
       <EmbedMarker />
       {/* Plain shows no column, so the page's heading is for screen readers. */}
       <h1 className="only-plain sr-only">{title}</h1>
@@ -57,6 +71,6 @@ export function DemoLayout({ lang, slug, children }: { lang: Lang; slug: DemoSlu
           {children}
         </div>
       </div>
-    </PageLayout>
+    </>
   );
 }

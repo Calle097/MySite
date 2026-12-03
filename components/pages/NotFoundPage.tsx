@@ -1,17 +1,19 @@
 import { DICTS, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
+import { SiteLink } from '@/components/SiteLink';
 import { SkipLink } from '@/components/SkipLink';
 import { LiquidBackground } from '@/components/fancy/LiquidBackground';
-import { PageLayout } from '@/components/fancy/PageLayout';
+import { PageColumn } from '@/components/fancy/PageColumn';
+import { PageFrame } from '@/components/fancy/PageFrame';
 
 /**
  * The 404: real routes at /not-found/ and /it/not-found/, which Caddy serves
  * for any unmatched path. Not Next's not-found.tsx, which renders unstyled
  * with one root layout per language.
  *
- * It has no SiteChrome. Plain shows "404." and a link home; the fancier
- * version keeps its column and lists where to go. Every link is absolute,
- * so it works under whatever path was mistyped.
+ * It has no SiteChrome: it draws the frame itself. Plain shows "404." and a
+ * link home; the fancier version keeps its column and lists where to go.
+ * Every link is absolute, so it works under whatever path was mistyped.
  */
 export function NotFoundPage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang];
@@ -31,9 +33,9 @@ export function NotFoundPage({ lang }: { lang: Lang }) {
       </h1>
       <p className="only-plain mt-6 label text-muted-foreground">
         {dict.notFound.text}{' '}
-        <a href={pageHref(lang, 'home')} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
+        <SiteLink href={pageHref(lang, 'home')} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
           {dict.notFound.back}
-        </a>
+        </SiteLink>
       </p>
       <p data-part="blurb" className="only-fancy">
         {dict.notFound.title}
@@ -47,23 +49,23 @@ export function NotFoundPage({ lang }: { lang: Lang }) {
       {/* SiteChrome holds these on every other page. */}
       <SkipLink label={dict.skipToContent} />
       <main>
-        <PageLayout lang={lang} hero={hero}>
+        <PageFrame lang={lang} column={<PageColumn lang={lang} hero={hero} />}>
           <section data-part="where" className="only-fancy" aria-labelledby="where-to-go">
             <h2 id="where-to-go" className="fc-mono">
               {dict.notFound.where}
             </h2>
             <ul className="fc-where">
-              {destinations.map((d) => (
-                <li key={d.href}>
-                  <a href={d.href}>
-                    <span className="fc-where-name">{d.name}</span>
-                    <span className="fc-where-hint">{d.hint}</span>
-                  </a>
+              {destinations.map(({ href, name, hint }) => (
+                <li key={href}>
+                  <SiteLink href={href}>
+                    <span className="fc-where-name">{name}</span>
+                    <span className="fc-where-hint">{hint}</span>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
           </section>
-        </PageLayout>
+        </PageFrame>
       </main>
     </>
   );

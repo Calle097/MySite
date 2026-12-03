@@ -7,8 +7,9 @@ import { CV_PATH, EMAIL, GITHUB_URL, NAME, SITE_URL } from '@/lib/site';
 import { CopyEmail } from '@/components/CopyEmail';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { SectionHeader } from '@/components/SectionHeader';
+import { SiteLink } from '@/components/SiteLink';
 import { SpiralDots } from '@/components/demos/SpiralDots';
-import { PageLayout } from '@/components/fancy/PageLayout';
+import { PageColumn } from '@/components/fancy/PageColumn';
 
 /** The page's facts for search engines (schema.org), from the dictionary. */
 function structuredData(lang: Lang) {
@@ -41,23 +42,24 @@ function structuredData(lang: Lang) {
   };
 }
 
-/**
- * The home page. The fancier version restyles it through its hooks
- * (data-part, data-entry, data-reveal) and adds two sections of its own:
- * the playground teaser and About.
- */
-export function HomePage({ lang }: { lang: Lang }) {
+/** The home page's sections in page order: the index lists them, and the
+    ids are the anchors. */
+function sections(lang: Lang) {
   const dict = DICTS[lang];
-  const [place, wish] = dict.hero.metaRow;
-
-  // In page order: the index lists these, and the ids are the anchors.
-  const sections = [
+  return [
     { id: 'work', title: dict.work.header },
     { id: 'projects', title: dict.projects.header },
     { id: 'playground', title: dict.playground.title },
     { id: 'about', title: dict.about.title },
     { id: 'contact', title: dict.contact.header },
   ];
+}
+
+/** The home page's part of the column: the title and the lines under it
+    (plain shows them at the top of the page), then the index. */
+export function HomeColumn({ lang }: { lang: Lang }) {
+  const dict = DICTS[lang];
+  const [place, wish] = dict.hero.metaRow;
 
   const hero = (
     <section data-part="hero" className="gutter rise pt-8 sm:pt-12">
@@ -112,8 +114,19 @@ export function HomePage({ lang }: { lang: Lang }) {
     </section>
   );
 
+  return <PageColumn lang={lang} hero={hero} sections={sections(lang)} />;
+}
+
+/**
+ * The home page. The fancier version restyles it through its hooks
+ * (data-part, data-entry, data-reveal) and adds two sections of its own:
+ * the playground teaser and About.
+ */
+export function HomePage({ lang }: { lang: Lang }) {
+  const dict = DICTS[lang];
+
   return (
-    <PageLayout lang={lang} hero={hero} sections={sections}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(lang)) }}
@@ -146,9 +159,9 @@ export function HomePage({ lang }: { lang: Lang }) {
           ))}
         </ul>
         <p data-part="aside" data-reveal="rise" className="gutter pt-5 label text-muted-foreground">
-          <a href={CV_PATH} className="transition-colors hover:text-brand-accent">
+          <SiteLink href={CV_PATH} className="transition-colors hover:text-brand-accent">
             {dict.work.fullHistory} <span className="underline underline-offset-4">{dict.work.cvLabel}</span> ↓
-          </a>
+          </SiteLink>
         </p>
       </section>
 
@@ -190,9 +203,9 @@ export function HomePage({ lang }: { lang: Lang }) {
         <div data-entry data-part="teaser" data-reveal="rise">
           <span data-part="text">
             <span className="fc-teaser-text">{dict.playground.intro}</span>
-            <a href={pageHref(lang, 'playground')} className="fc-mono fc-teaser-link">
+            <SiteLink href={pageHref(lang, 'playground')} className="fc-mono fc-teaser-link">
               {dict.playground.open} · {twoDigits(DEMO_SLUGS.length)} →
-            </a>
+            </SiteLink>
           </span>
           <span data-part="spiral" aria-hidden>
             <SpiralDots totalDots={150} size={150} dotRadius={1.8} className="fc-teaser-spiral" />
@@ -205,9 +218,9 @@ export function HomePage({ lang }: { lang: Lang }) {
         <SectionHeader index={4} title={dict.about.title} />
         <div data-entry data-reveal="rise">
           <p className="fc-lead">{dict.about.parts[0].text}</p>
-          <a href={pageHref(lang, 'about')} className="fc-mono fc-teaser-link">
+          <SiteLink href={pageHref(lang, 'about')} className="fc-mono fc-teaser-link">
             {dict.about.open} →
-          </a>
+          </SiteLink>
         </div>
       </section>
 
@@ -231,10 +244,10 @@ export function HomePage({ lang }: { lang: Lang }) {
             <CopyEmail email={EMAIL} copy={dict.contact.copy} copied={dict.contact.copied} />
             <a href={`mailto:${EMAIL}`}>{dict.contact.write}</a>
             <a href={GITHUB_URL}>{dict.footer.github} ↗</a>
-            <a href={CV_PATH}>{dict.nav.cv} ↓</a>
+            <SiteLink href={CV_PATH}>{dict.nav.cv} ↓</SiteLink>
           </span>
         </div>
       </section>
-    </PageLayout>
+    </>
   );
 }

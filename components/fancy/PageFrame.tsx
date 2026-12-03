@@ -4,35 +4,21 @@ import { PAGES, isFile, pageHref } from '@/lib/pages';
 import { EMAIL, GITHUB_URL, SOURCE_URL } from '@/lib/site';
 import { FancyHeader } from './FancyHeader';
 import { PhoneMenu } from './PhoneMenu';
-import { SectionIndex } from './SectionIndex';
-import type { IndexItem } from './SectionList';
 import type { ChromeLabels } from './types';
 import { VersionSwitch } from './VersionSwitch';
 
-type Section = { id: string; title: string };
-
 /**
- * Every page's frame. Plain leaves its wrappers unstyled, so a page reads as
- * its hero, then its sections; the fancier version makes them the split.
+ * Around every page: plain leaves its wrappers unstyled, so a page reads as
+ * its column part (its title), then its content; the fancier version makes
+ * them the split.
  *
- * `sections` are the page's own <section> ids, in order: the index lists
- * them and follows the scroll. A demo page brings its own `index` instead.
+ * The layout draws it (components/SiteChrome.tsx), so the column's header,
+ * the version switch and the phone menu stay while pages change. `column` is
+ * the page's own part of the column, from its @column route
+ * (components/fancy/PageColumn.tsx).
  */
-export function PageLayout({
-  lang,
-  hero,
-  sections = [],
-  index,
-  children,
-}: {
-  lang: Lang;
-  hero: ReactNode;
-  sections?: readonly Section[];
-  index?: { label: string; items: readonly IndexItem[]; current: number };
-  children: ReactNode;
-}) {
+export function PageFrame({ lang, column, children }: { lang: Lang; column: ReactNode; children: ReactNode }) {
   const dict = DICTS[lang];
-  const items = index?.items ?? sections.map((s) => ({ href: `#${s.id}`, title: s.title }));
   const pages = PAGES.map((page) => ({ href: pageHref(lang, page), label: dict.nav[page], file: isFile(page) }));
   const homeHref = pageHref(lang, 'home');
   const labels: ChromeLabels = {
@@ -49,19 +35,10 @@ export function PageLayout({
 
   return (
     <div className="fc-page">
-      <PhoneMenu
-        lang={lang}
-        homeHref={homeHref}
-        pages={pages}
-        index={{ label: index?.label ?? dict.nav.onThisPage, items, current: index?.current }}
-        labels={labels}
-      />
+      <PhoneMenu lang={lang} homeHref={homeHref} pages={pages} labels={labels} />
       <div className="fc-stage">
         <FancyHeader lang={lang} homeHref={homeHref} links={pages.filter((p) => p.href !== homeHref)} labels={labels} />
-        <div id="content" className="fc-stage-mid">
-          {hero}
-        </div>
-        {items.length > 0 && <SectionIndex label={index?.label ?? dict.nav.index} items={items} current={index?.current} />}
+        {column}
         <div className="fc-stage-foot only-fancy">
           <span className="fc-mono">{dict.mode.version}</span>
           <VersionSwitch labels={labels} />

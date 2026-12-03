@@ -12,6 +12,6 @@ export const GITHUB_URL = 'https://github.com/Calle097';
 /** This site's own repository. */
 export const SOURCE_URL = `${GITHUB_URL}/MySite`;
 
-/** A file, not a route: link it with a plain <a>. A Next <Link> would
+/** A file, not a page: SiteLink gives it a plain <a>. A Next <Link> would
     prefetch it as an RSC payload (cv.pdf.txt → 404). */
 export const CV_PATH = '/cv.pdf';

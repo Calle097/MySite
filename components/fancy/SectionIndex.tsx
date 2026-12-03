@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, type CSSProperties } from 'react';
-import { setCurrentSection, useCurrentSection } from '@/lib/fancy/current-section';
+import { setCurrentSection, setPageIndex, useCurrentSection } from '@/lib/fancy/page-index';
 import { twoDigits } from '@/lib/format';
 import { SectionList, type IndexItem } from './SectionList';
 
@@ -10,19 +10,29 @@ import { SectionList, type IndexItem } from './SectionList';
  * the current number, and the list. Without `current`, the items are the
  * page's own sections and the current one follows the scroll; with it (a
  * demo page listing every demo), it marks this page.
+ *
+ * It comes and goes with its page, and hands the phone menu the same index
+ * under `menuLabel` (lib/fancy/page-index.ts).
  */
 export function SectionIndex({
   label,
+  menuLabel,
   items,
   current: fixed,
 }: {
   label: string;
+  menuLabel: string;
   items: readonly IndexItem[];
   current?: number;
 }) {
   const followed = useCurrentSection();
   useSectionSpy(fixed === undefined ? items : null);
   const current = fixed ?? followed;
+
+  useEffect(() => {
+    setPageIndex({ label: menuLabel, items, current: fixed });
+    return () => setPageIndex(null);
+  }, [menuLabel, items, fixed]);
 
   return (
     <nav className="fc-index only-fancy" aria-label={label}>

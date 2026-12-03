@@ -3,7 +3,9 @@
 import type { MouseEvent } from 'react';
 import { twoDigits } from '@/lib/format';
 import { stagger } from '@/lib/motion';
+import { SiteLink } from '../SiteLink';
 
+/** `href`: a section of this page (#id), or another page. */
 export type IndexItem = { href: string; title: string };
 
 /**
@@ -24,7 +26,7 @@ export function SectionList({
     <ol className="fc-sections">
       {items.map((item, i) => (
         <li key={item.href} style={stagger(i)}>
-          <a
+          <SiteLink
             href={item.href}
             aria-current={i === current ? 'true' : undefined}
             data-focus
@@ -32,7 +34,7 @@ export function SectionList({
           >
             <span className="fc-mono">{twoDigits(i + 1)}</span>
             <span className="fc-sections-title">{item.title}</span>
-          </a>
+          </SiteLink>
         </li>
       ))}
     </ol>

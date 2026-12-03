@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { pathIn, rememberLang, type Lang } from '@/lib/i18n';
+import { SiteLink } from './SiteLink';
 
 // Plain mode's "en / it". Saves the choice so the inline locale script in the
 // root layouts keeps future visits on the chosen language.
@@ -14,7 +15,7 @@ export function LangSwitcher({ lang }: { lang: Lang }) {
         {label}
       </span>
     ) : (
-      <a
+      <SiteLink
         href={pathIn(l, pathname)}
         lang={l}
         hrefLang={l}
@@ -22,7 +23,7 @@ export function LangSwitcher({ lang }: { lang: Lang }) {
         className="transition-colors hover:text-brand-accent"
       >
         {label}
-      </a>
+      </SiteLink>
     );
 
   return (

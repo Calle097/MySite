@@ -1,5 +1,5 @@
 /** The first Tab stop on every page: past plain's header and the fancier
-    version's column header, to the page's own content (PageLayout's #content). */
+    version's column header, to the page's own part (PageColumn's #content). */
 export function SkipLink({ label }: { label: string }) {
   return (
     <a

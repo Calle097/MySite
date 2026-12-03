@@ -1,9 +1,9 @@
 /** A link to one of the site's pages (lib/pages.ts). */
-export type PageLink = { href: string; label: string; /** A file, not a route: a plain <a>. */ file?: boolean };
+export type PageLink = { href: string; label: string; /** A file, not a page: a ↓ by its name. */ file?: boolean };
 
 /**
  * The words the column's header and the phone menu need, picked from the
- * dictionary once (PageLayout). Both are client components: handing them
+ * dictionary once (PageFrame). Both are client components: handing them
  * the whole dictionary would ship every page's text to the browser.
  */
 export type ChromeLabels = {

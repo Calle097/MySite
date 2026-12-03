@@ -1,7 +1,16 @@
-/* Keyframes are global names, so they live outside the layer. */
-@keyframes fc-fade-in {
+/* Keyframes and registered properties are global names, so they live
+   outside the layer. */
+
+/* How far the column has arrived, 0 to 1 (see the arrival below). */
+@property --fc-arrive {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes fc-arrive {
   from {
-    opacity: 0;
+    --fc-arrive: 0;
   }
 }
 
@@ -12,12 +21,19 @@
      data-observing is set, so nothing stays hidden without the script. */
   @media (prefers-reduced-motion: no-preference) {
     [data-mode='fancy'] {
-      /* backwards, not both: a fill that outlasts the fade keeps the header
-         from blurring the page behind its unfolded surface. */
+      /* The column's header, index and switch fade in on arrival. The fade
+         runs on the column, which stays while pages change, and they follow
+         it: a new page's index comes in already shown, the fade doesn't play
+         again. Only opacity below 1 keeps the unfolded header from blurring
+         the page behind it, so nothing holds it past the fade. */
+      .fc-stage {
+        animation: fc-arrive 1.2s ease 0.5s backwards;
+      }
+
       .fc-header,
       .fc-index,
       .fc-stage-foot {
-        animation: fc-fade-in 1.2s ease 0.5s backwards;
+        opacity: var(--fc-arrive);
       }
 
       /* Scroll reveals. */

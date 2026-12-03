@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import type { Ref } from 'react';
 import { LANGUAGES, pathIn, rememberLang, type Lang } from '@/lib/i18n';
 import { stagger } from '@/lib/motion';
+import { SiteLink } from '../SiteLink';
 import type { ChromeLabels } from './types';
 
 /**
@@ -18,7 +19,7 @@ export function LanguageList({ lang, onPick }: { lang: Lang; onPick?: () => void
     <ul className="fc-langs">
       {LANGUAGES.map(({ lang: l, name }, i) => (
         <li key={l} style={stagger(i)}>
-          <a
+          <SiteLink
             href={pathIn(l, pathname)}
             lang={l}
             hrefLang={l}
@@ -33,7 +34,7 @@ export function LanguageList({ lang, onPick }: { lang: Lang; onPick?: () => void
             }}
           >
             {name}
-          </a>
+          </SiteLink>
         </li>
       ))}
     </ul>
