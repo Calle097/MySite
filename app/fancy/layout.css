@@ -19,9 +19,9 @@
       height: 100svh;
       display: grid;
       /* Header, title, index, switch. The title never gives up its height
-         and takes what room is left, centred in it; the index has what the
-         others leave, up to all it needs, so in a short window it is the one
-         that gives way (its list scrolls, index.css). */
+         and takes what room is left; the index has what the others leave, up
+         to all it needs, so in a short window it is the one that gives way
+         (its list scrolls, index.css). */
       grid-template-rows: auto minmax(min-content, 1fr) minmax(0, max-content) auto;
       /* Named: the header's growth reaches past it to the page's edges. */
       --pad-x: clamp(1.5rem, 3vw, 3rem);
@@ -29,11 +29,11 @@
       padding: var(--pad-y) var(--pad-x);
     }
 
+    /* Every page's title starts on the same line, whatever its length, so
+       changing page keeps it in place. The room above shrinks with the
+       window's height, down to 1rem where space is short. */
     .fc-stage-mid {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-block: 2rem;
+      padding: clamp(1rem, 30vh - 10rem, 8rem) 0 2rem;
     }
 
     /* The content, over a soft wash. Sections are counted here, so the
@@ -73,16 +73,14 @@
       scroll-margin-top: 3rem;
     }
 
-    /* Shorter windows: tighten the column so everything still fits. The
-       title's room above and below only shows when space is short (it is
-       centred in its row), so less of it changes nothing at ease. */
+    /* Shorter windows: tighten the column so everything still fits. */
     @media (min-width: 900px) and (max-height: 820px) {
       .fc-stage {
         --pad-y: 1.25rem;
       }
 
       .fc-stage-mid {
-        padding-block: 1rem;
+        padding-bottom: 1rem;
       }
     }
   }
