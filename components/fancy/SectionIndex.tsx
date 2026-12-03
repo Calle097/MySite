@@ -7,32 +7,19 @@ import { SectionList, type IndexItem } from './SectionList';
 
 /**
  * The index at the bottom of the column: its label, a counter that rolls to
- * the current number, and the list. Without `current`, the items are the
- * page's own sections and the current one follows the scroll; with it (a
- * demo page listing every demo), it marks this page.
+ * the current section, and the list, whose rows rise in with their page.
  *
  * It comes and goes with its page, and hands the phone menu the same index
  * under `menuLabel` (lib/fancy/page-index.ts).
  */
-export function SectionIndex({
-  label,
-  menuLabel,
-  items,
-  current: fixed,
-}: {
-  label: string;
-  menuLabel: string;
-  items: readonly IndexItem[];
-  current?: number;
-}) {
-  const followed = useCurrentSection();
-  useSectionSpy(fixed === undefined ? items : null);
-  const current = fixed ?? followed;
+export function SectionIndex({ label, menuLabel, items }: { label: string; menuLabel: string; items: readonly IndexItem[] }) {
+  const current = useCurrentSection();
+  useSectionSpy(items);
 
   useEffect(() => {
-    setPageIndex({ label: menuLabel, items, current: fixed });
+    setPageIndex({ label: menuLabel, items });
     return () => setPageIndex(null);
-  }, [menuLabel, items, fixed]);
+  }, [menuLabel, items]);
 
   return (
     <nav className="fc-index only-fancy" aria-label={label}>
@@ -49,7 +36,7 @@ export function SectionIndex({
           <span className="fc-mono">/ {twoDigits(items.length)}</span>
         </span>
       </div>
-      <SectionList items={items} current={current} />
+      <SectionList items={items} current={current} reveal />
     </nav>
   );
 }
@@ -59,9 +46,8 @@ export function SectionIndex({
  * never reach the middle on a short page end, so at the very bottom it is
  * the current one.
  */
-function useSectionSpy(items: readonly IndexItem[] | null) {
+function useSectionSpy(items: readonly IndexItem[]) {
   useEffect(() => {
-    if (!items) return;
     const sections = items
       .map((item) => document.getElementById(item.href.slice(1)))
       .filter((el): el is HTMLElement => el !== null);

@@ -23,9 +23,11 @@
     [data-mode='fancy'] {
       /* The column's header, index and switch fade in on arrival. The fade
          runs on the column, which stays while pages change, and they follow
-         it: a new page's index comes in already shown, the fade doesn't play
-         again. Only opacity below 1 keeps the unfolded header from blurring
-         the page behind it, so nothing holds it past the fade. */
+         it, so it doesn't play again: a new page's own part of the column
+         rises in instead, like its content (its title and the index rows
+         carry data-reveal). Only opacity below 1 keeps the unfolded header
+         from blurring the page behind it, so nothing holds it past the
+         fade. */
       .fc-stage {
         animation: fc-arrive 1.2s ease 0.5s backwards;
       }

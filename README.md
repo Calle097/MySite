@@ -83,10 +83,11 @@ anchor.
 1. Component in `components/demos/`
 2. Page component in `components/pages/<Name>DemoPage.tsx`, wrapped in
    `<DemoLayout>` (the frame both looks use, and the `#embed` marker the
-   playground's iframes rely on)
+   playground's iframes rely on): the demo alone, in both looks
 3. Route files under `app/(en)/(site)/demos/<slug>/` and
-   `app/(it)/it/(site)/demos/<slug>/`, and a `<DemoColumn>` route for each
-   under `@column/demos/<slug>/` in both trees
+   `app/(it)/it/(site)/demos/<slug>/`, and an empty one for each under
+   `@column/demos/<slug>/` in both trees: a demo page has no column part,
+   but the route makes the previous page's column go
 4. Add the slug to `DEMO_SLUGS` and `DEMOS` in `lib/demos.ts` (with `needsJs`:
    the demo frame shows a note when JavaScript is off)
 5. Add `playground.items.<slug>` and any in-demo strings to both dictionaries

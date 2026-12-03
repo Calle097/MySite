@@ -5,27 +5,30 @@ import { twoDigits } from '@/lib/format';
 import { stagger } from '@/lib/motion';
 import { SiteLink } from '../SiteLink';
 
-/** `href`: a section of this page (#id), or another page. */
+/** A section of this page: `href` is its #id. */
 export type IndexItem = { href: string; title: string };
 
 /**
- * A numbered list of the page's sections (or of other pages, on a demo
- * page), the current one marked. Used by the column's index and the phone
- * menu, so both look and number the same.
+ * A numbered list of the page's sections, the current one marked. Used by
+ * the column's index and the phone menu, so both look and number the same.
+ * `reveal`: the rows rise in one after another when the list arrives (the
+ * column's, which comes with its page; the menu has its own entrance).
  */
 export function SectionList({
   items,
   current,
+  reveal,
   onGo,
 }: {
   items: readonly IndexItem[];
   current: number;
+  reveal?: boolean;
   onGo?: (i: number, e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <ol className="fc-sections">
       {items.map((item, i) => (
-        <li key={item.href} style={stagger(i)}>
+        <li key={item.href} data-reveal={reveal ? 'rise' : undefined} style={stagger(i)}>
           <SiteLink
             href={item.href}
             aria-current={i === current ? 'true' : undefined}

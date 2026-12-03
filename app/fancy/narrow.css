@@ -2,8 +2,22 @@
   /* --- Narrow screens ----------------------------------------------------
      One column; the phone bar and menu replace the column's header, index
      and switch. */
+
+  /* The bar: shown here and on demo pages (demos.css). Always there, always
+     a little solid: text never runs under it bare. */
   [data-mode='fancy'] .fc-phone-bar {
     display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--fc-line);
+    background: var(--fc-bar);
+    backdrop-filter: blur(14px);
   }
 
   @media (max-width: 899px) {
@@ -48,20 +62,8 @@
         grid-template-columns: minmax(0, 1fr) 110px;
       }
 
-      /* Always there, always a little solid: text never runs under it bare. */
       .fc-phone-bar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 10;
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        padding: 1rem 1.25rem;
-        border-bottom: 1px solid var(--fc-line);
-        background: var(--fc-bar);
-        backdrop-filter: blur(14px);
       }
     }
   }

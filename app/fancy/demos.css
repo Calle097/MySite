@@ -16,8 +16,8 @@
 @layer fancy {
   /* --- Demos: the frame, the playground, demo pages --------------------- */
   [data-mode='fancy'] {
-    /* A demo's frame (playground and demo pages): crop marks at the four
-       corners, stepping out and lighting up on hover. */
+    /* A demo's frame in the playground: crop marks at the four corners,
+       stepping out and lighting up on hover. */
     [data-frame] {
       --gap: 0.65rem;
       position: relative;
@@ -108,9 +108,8 @@
       }
     }
 
-    /* Rows of .fc-mono labels. */
-    [data-demo-links],
-    [data-part='demo-meta'] {
+    /* A row of .fc-mono labels. */
+    [data-demo-links] {
       display: flex;
       gap: 1.25rem;
       margin: 0;
@@ -126,41 +125,32 @@
       }
     }
 
-    /* A demo page: the way back above the title, the demo's details under
-       it, the demo itself on the right in its frame. */
-    .fc-back {
-      display: inline-block;
-      margin-bottom: 1.5rem;
-      transition: color 0.3s ease;
+    /* A demo page: the demo alone, as in plain, with the whole width its
+       own layout is made for. No column: the bar and its menu, as on a
+       phone, are the way on, at every width. */
+    .fc-page:has([data-part='demo']) {
+      display: block;
 
-      &:hover {
-        color: var(--fc-fg);
+      .fc-stage {
+        display: none;
+      }
+
+      .fc-phone-bar {
+        display: flex;
+      }
+
+      .fc-flow {
+        padding: 4.5rem 0 2rem;
+        background: none;
+      }
+
+      .fc-foot {
+        width: calc(100% - 2 * var(--gutter));
       }
     }
 
-    [data-part='demo-meta'] {
-      align-items: baseline;
-      gap: 1.5rem;
-      margin-top: 1.4rem;
-    }
-
-    .fc-flow:has(> [data-part='demo']) {
-      padding-top: clamp(2rem, 6vh, 4rem);
-    }
-
-    [data-part='demo'] {
-      max-width: 56rem;
-      margin-inline: auto;
-    }
-
-    /* Embedded in the playground (#embed): only the demo, no column, no
-       marks of its own (the playground's frame has them). */
+    /* Embedded in the playground (#embed): not even the bar or the footer. */
     &:has(#embed:target) {
-      .fc-page {
-        display: block;
-      }
-
-      .fc-stage,
       .fc-phone-bar,
       .fc-menu,
       .fc-foot {
@@ -169,20 +159,6 @@
 
       .fc-flow {
         padding: 0;
-        background: none;
-      }
-
-      [data-part='demo'] {
-        max-width: none;
-        margin: 0;
-
-        &::before {
-          display: none;
-        }
-      }
-
-      [data-frame-view] {
-        background: none;
       }
     }
   }

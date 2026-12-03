@@ -20,9 +20,7 @@
      footer
      narrow      below 900px: one column, the phone bar
      phone-menu  the phone menu
-     motion      what runs across parts: the arrival fade, scroll reveals
-
-   900px is also WIDE in components/fancy/PhoneMenu.tsx: change both. */
+     motion      what runs across parts: the arrival fade, scroll reveals */
 
 @import './fancy/base.css';
 @import './fancy/layout.css';

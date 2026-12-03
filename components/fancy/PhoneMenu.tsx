@@ -14,16 +14,12 @@ import { SectionList } from './SectionList';
 import type { ChromeLabels, PageLink } from './types';
 import { VersionSwitch } from './VersionSwitch';
 
-/** Where the column's header takes over: keep in step with the 900px
-    breakpoints in app/fancy/ (narrow.css and the short-screen queries). */
-const WIDE = 900;
-
 /**
- * Narrow screens: one bar (name · Menu) and a full-screen menu, a modal
- * dialog that opens as a circle from its button. Inside: the pages, one slot
- * holding the index or (while EN is open) the languages, so the menu never
- * grows, then EN and the version switch. Escape closes the languages first,
- * then the menu.
+ * Narrow screens, and demo pages: one bar (name · Menu) and a full-screen
+ * menu, a modal dialog that opens as a circle from its button. Inside: the
+ * pages, one slot holding the index or (while EN is open) the languages, so
+ * the menu never grows, then EN and the version switch. Escape closes the
+ * languages first, then the menu.
  *
  * It stays while pages change (the layout draws it); the index is the one
  * the page's column hands over (lib/fancy/page-index.ts).
@@ -39,6 +35,7 @@ export function PhoneMenu({
   pages: readonly PageLink[];
   labels: ChromeLabels;
 }) {
+  const bar = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const sectionList = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -50,9 +47,7 @@ export function PhoneMenu({
   const [langsOpen, setLangsOpen] = useState(false);
   const pathname = usePathname() ?? '/';
   const index = usePageIndex();
-  const followed = useCurrentSection();
-  const follows = index.current === undefined;
-  const current = index.current ?? followed;
+  const current = useCurrentSection();
 
   // The circle, from (and back into) the button that opened the menu.
   const circle = (opening: boolean) => {
@@ -142,9 +137,9 @@ export function PhoneMenu({
       if (langsOpen) setLangsOpen(false);
       else closeMenu();
     };
-    // Wide enough for the column's header: the menu has no place there.
+    // The bar gone (wide enough for the column's header): so is its menu.
     const onResize = () => {
-      if (innerWidth >= WIDE) closeMenu();
+      if (bar.current && getComputedStyle(bar.current).display === 'none') closeMenu();
     };
     // Switching to plain closes it at once, without the circle (plain never
     // shows the menu), so switching back finds it closed.
@@ -174,7 +169,6 @@ export function PhoneMenu({
 
   // A link to this page changes nothing, so it closes the menu itself.
   const closeIfHere = (href: string) => (isCurrentPage(pathname, href) ? closeMenu : undefined);
-  const goToPage = (i: number) => closeIfHere(index.items[i].href)?.();
 
   const goToSection = (i: number, e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById(index.items[i].href.slice(1));
@@ -187,7 +181,7 @@ export function PhoneMenu({
 
   return (
     <>
-      <header className="fc-phone-bar only-fancy">
+      <header ref={bar} className="fc-phone-bar only-fancy">
         <SiteLink href={homeHref} className="fc-name">
           {NAME}
         </SiteLink>
@@ -248,7 +242,7 @@ export function PhoneMenu({
           {index.items.length > 0 && (
             <nav ref={sectionList} className="fc-menu-group fc-menu-index" aria-label={index.label} inert={langsOpen}>
               <span className="fc-mono">{index.label}</span>
-              <SectionList items={index.items} current={current} onGo={follows ? goToSection : goToPage} />
+              <SectionList items={index.items} current={current} onGo={goToSection} />
             </nav>
           )}
           <nav id="fc-menu-langs" className="fc-menu-group fc-menu-langs" aria-label={labels.language} inert={!langsOpen}>

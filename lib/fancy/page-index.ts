@@ -6,12 +6,10 @@ import type { IndexItem } from '@/components/fancy/SectionList';
  * column's index (components/fancy/SectionIndex.tsx) puts it here when its
  * page arrives and takes it away when the page goes.
  *
- * `current`: a fixed current item (a demo page lists every demo). Without
- * it the items are the page's own sections, and the current one is the
- * section in the middle of the view, written by the column's index as you
- * scroll and read by both, so they always agree.
+ * And the current section, the one in the middle of the view: written by
+ * the column's index as you scroll, read by both, so they always agree.
  */
-export type PageIndex = { label: string; items: readonly IndexItem[]; current?: number };
+export type PageIndex = { label: string; items: readonly IndexItem[] };
 
 const NONE: PageIndex = { label: '', items: [] };
 let index = NONE;
