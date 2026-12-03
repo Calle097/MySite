@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { setCurrentSection, setPageIndex, useCurrentSection } from '@/lib/fancy/page-index';
 import { twoDigits } from '@/lib/format';
+import { reducedMotion } from '@/lib/motion';
 import { SectionList, type IndexItem } from './SectionList';
 
 /**
@@ -10,11 +11,23 @@ import { SectionList, type IndexItem } from './SectionList';
  * the current section, and the list, whose rows rise in with their page.
  *
  * It comes and goes with its page, and hands the phone menu the same index
- * under `menuLabel` (lib/fancy/page-index.ts).
+ * under `menuLabel` (lib/fancy/page-index.ts). In a short window its list
+ * scrolls (app/fancy/index.css): the current row is kept in view.
  */
 export function SectionIndex({ label, menuLabel, items }: { label: string; menuLabel: string; items: readonly IndexItem[] }) {
+  const nav = useRef<HTMLElement>(null);
   const current = useCurrentSection();
   useSectionSpy(items);
+
+  useEffect(() => {
+    const list = nav.current?.querySelector('ol');
+    const row = list?.children[current];
+    if (!list || !row || list.scrollHeight <= list.clientHeight) return;
+    const shown = list.getBoundingClientRect();
+    const { top, bottom } = row.getBoundingClientRect();
+    const by = top < shown.top ? top - shown.top : bottom > shown.bottom ? bottom - shown.bottom : 0;
+    if (by) list.scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [current]);
 
   useEffect(() => {
     setPageIndex({ label: menuLabel, items });
@@ -22,7 +35,7 @@ export function SectionIndex({ label, menuLabel, items }: { label: string; menuL
   }, [menuLabel, items]);
 
   return (
-    <nav className="fc-index only-fancy" aria-label={label}>
+    <nav ref={nav} className="fc-index only-fancy" aria-label={label}>
       <div className="fc-index-head">
         <span className="fc-mono">{label}</span>
         <span className="fc-count" aria-hidden>

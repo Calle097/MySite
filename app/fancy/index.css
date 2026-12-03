@@ -3,6 +3,15 @@
      Always there: the current section lit, the counter rolling as you move
      through the page. */
   [data-mode='fancy'] {
+    /* Its own row, even on pages without one (the 404), so the switch keeps
+       the last. Head on top, the list under it in what room is left. */
+    .fc-index {
+      grid-row: 3;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
     .fc-index-head {
       display: flex;
       justify-content: space-between;
@@ -64,7 +73,21 @@
       font-size: 1.02rem;
     }
 
+    /* In a short window the column's list scrolls (SectionIndex keeps the
+       current row in view). The room under the last row, given back by the
+       margin, is where its rows rise from: their entrance never makes it
+       scroll. */
+    .fc-index .fc-sections {
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 0.75rem;
+      margin-bottom: -0.75rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--fc-line) transparent;
+    }
+
     .fc-stage-foot {
+      grid-row: 4;
       display: flex;
       justify-content: space-between;
       align-items: baseline;
