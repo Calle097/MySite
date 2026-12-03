@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { useCurrentSection } from '@/lib/fancy/current-section';
@@ -8,7 +9,7 @@ import { MODE_EVENT } from '@/lib/mode';
 import { EASE, circleFrames, reducedMotion, stagger } from '@/lib/motion';
 import { NAME } from '@/lib/site';
 import { LanguageList, LanguageToggle } from './LanguageList';
-import { NavLink } from './NavLink';
+import { NavLink, isCurrentPage } from './NavLink';
 import { SectionList, type IndexItem } from './SectionList';
 import type { ChromeLabels, PageLink } from './types';
 import { VersionSwitch } from './VersionSwitch';
@@ -48,6 +49,7 @@ export function PhoneMenu({
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
   const [langsOpen, setLangsOpen] = useState(false);
+  const pathname = usePathname() ?? '/';
   const followed = useCurrentSection();
   const follows = index.current === undefined;
   const current = index.current ?? followed;
@@ -158,6 +160,10 @@ export function PhoneMenu({
   // Leaving the page (a link in the menu) must not leave it held.
   useEffect(() => () => holdPage(false), []);
 
+  // A link to another page takes the menu with the page; one to this page
+  // goes nowhere, so the menu closes itself.
+  const closeIfHere = (href: string) => (isCurrentPage(pathname, href) ? closeMenu : undefined);
+
   const goToSection = (i: number, e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById(index.items[i].href.slice(1));
     if (!target) return;
@@ -194,7 +200,7 @@ export function PhoneMenu({
         hidden={!open}
       >
         <div className="fc-menu-top">
-          <Link href={homeHref} className="fc-name">
+          <Link href={homeHref} className="fc-name" onClick={closeIfHere(homeHref)}>
             {NAME}
           </Link>
           <button ref={closeButton} type="button" className="fc-mono" onClick={closeMenu}>
@@ -216,7 +222,7 @@ export function PhoneMenu({
               );
               return (
                 <li key={page.href}>
-                  <NavLink href={page.href} file={page.file}>
+                  <NavLink href={page.href} file={page.file} onClick={closeIfHere(page.href)}>
                     {text}
                   </NavLink>
                 </li>

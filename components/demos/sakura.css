@@ -5,9 +5,10 @@
     animation: sakura-fall 2s ease-in infinite;
   }
 
+  /* Still petals are only dots along the top: no petals at all. */
   @media (prefers-reduced-motion: reduce) {
     .sakura-petal {
-      animation: none;
+      display: none;
     }
   }
 }

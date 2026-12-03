@@ -406,9 +406,23 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
 
   const onClick = (e: React.MouseEvent) => {
     const remove = (e.target as HTMLElement | null)?.closest?.('[data-remove]');
-    if (!remove) return;
+    const chip = remove?.closest(`[${CHIP_ATTR}]`);
+    if (!remove || !chip) return;
     e.preventDefault();
-    remove.closest(`[${CHIP_ATTR}]`)?.remove();
+    // Pressed from the keyboard, the × has the focus, and removing it would
+    // drop the focus to the page: the caret goes back where the chip was.
+    // (A mouse press never moves the focus, see onMouseDown.)
+    if (document.activeElement === remove) {
+      const caret = document.createRange();
+      caret.setStartBefore(chip);
+      caret.collapse(true);
+      editorRef.current?.focus();
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(caret);
+      savedRangeRef.current = caret.cloneRange();
+    }
+    chip.remove();
     sync();
   };
 

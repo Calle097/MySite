@@ -180,22 +180,25 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
             {fmt(dep)} — {fmt(arr)} · {Math.floor(dict.train.minutes / 60)} h {dict.train.minutes % 60} min
           </p>
         </div>
+        {/* aria-disabled, not disabled: a button that becomes disabled drops
+            the keyboard focus it holds, at either end. move() clamps, so a
+            press there does nothing. */}
         <span className="flex shrink-0 flex-col">
           <button
             type="button"
             aria-label={dict.earlier}
-            disabled={trainPosition === 0}
+            aria-disabled={trainPosition === 0 || undefined}
             onClick={() => move(trainPosition - 1)}
-            className="cursor-pointer p-1 disabled:cursor-not-allowed disabled:opacity-30"
+            className="cursor-pointer p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
           >
             <ChevronUp className="h-4 w-4" />
           </button>
           <button
             type="button"
             aria-label={dict.later}
-            disabled={trainPosition === items.length}
+            aria-disabled={trainPosition === items.length || undefined}
             onClick={() => move(trainPosition + 1)}
-            className="cursor-pointer p-1 disabled:cursor-not-allowed disabled:opacity-30"
+            className="cursor-pointer p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
           >
             <ChevronDown className="h-4 w-4" />
           </button>

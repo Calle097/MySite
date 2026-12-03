@@ -11,10 +11,14 @@ import { MODE_SCRIPT } from '@/lib/mode';
  * and the language redirect. suppressHydrationWarning tells React those
  * extra attributes on <html> are expected; it covers this element's own
  * attributes only, nothing inside.
+ *
+ * data-scroll-behavior: the fancier version scrolls smoothly (base.css);
+ * this tells Next to jump, not glide, to the top of a new page. Next 15
+ * does that anyway; from 16 only with the attribute.
  */
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={lang} className={fontVariables} suppressHydrationWarning>
+    <html lang={lang} className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_SCRIPT[lang] }} />

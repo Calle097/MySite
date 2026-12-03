@@ -165,6 +165,11 @@ export function startLiquidLight(canvas: HTMLCanvasElement): () => void {
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
     mouse.on += (mouse.ton - mouse.on) * 0.04;
+    // The entry left the page (a navigation): let go of it.
+    if (focus.el && !focus.el.isConnected) {
+      focus.el = null;
+      focus.ton = 0;
+    }
     if (focus.el) {
       const r = focus.el.getBoundingClientRect();
       focus.t = [

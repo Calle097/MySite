@@ -4,6 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 
+const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
+
+/** Whether `href` is the page at `pathname`, with or without the trailing slash. */
+export const isCurrentPage = (pathname: string, href: string) => withSlash(pathname) === withSlash(href);
+
 /**
  * A link in the fancier version's page lists (the header, the phone menu).
  * A route marks itself as the current page (aria-current), which the lists
@@ -31,12 +36,10 @@ export function NavLink({
       </a>
     );
   }
-  const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
-
   return (
     <Link
       href={href}
-      aria-current={withSlash(pathname) === withSlash(href) ? 'page' : undefined}
+      aria-current={isCurrentPage(pathname, href) ? 'page' : undefined}
       style={style}
       onClick={onClick}
     >
