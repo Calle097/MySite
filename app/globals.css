@@ -20,6 +20,12 @@
   --breakpoint-nav: 56rem;
 }
 
+/* The site's easing: a quick start and a long, soft landing. Both versions
+   use it; lib/motion.ts holds the same curve for scripts. */
+@theme {
+  --ease-site: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* The palette: one dark theme; hairlines lighter than the background. The
    fancier version redefines these. Plain @theme, not `inline`: the variables
    must also exist on :root, because styles here and in components read
@@ -41,6 +47,13 @@
   line-height: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
+}
+
+/* The tinted surface of a demo's inputs and rows (time picker, chip composer,
+   transit list). Pair it with the `border` utility. */
+@utility field-surface {
+  border-color: var(--color-secondary-darker);
+  background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
 }
 
 @layer base {
@@ -126,11 +139,11 @@
 
   /* CSS-only entrance — runs without JavaScript. */
   .rise {
-    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: rise 0.6s var(--ease-site) both;
   }
 
   .rise-late {
-    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    animation: rise 0.6s var(--ease-site) 0.12s both;
   }
 
   /* A demo in the playground's frame (#embed targets its EmbedMarker): no

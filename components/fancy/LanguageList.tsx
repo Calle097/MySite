@@ -12,7 +12,7 @@ import type { ChromeLabels } from './types';
  * The current one carries the accent dash; `onPick` closes whatever list
  * holds this one when the current language is picked again.
  */
-export function LanguageList({ lang, onPick }: { lang: Lang; onPick?: () => void }) {
+export function LanguageList({ lang, onPick }: { lang: Lang; onPick: () => void }) {
   const pathname = usePathname() ?? '/';
 
   return (
@@ -27,7 +27,7 @@ export function LanguageList({ lang, onPick }: { lang: Lang; onPick?: () => void
             onClick={(e) => {
               if (l === lang) {
                 e.preventDefault();
-                onPick?.();
+                onPick();
               } else {
                 rememberLang(l);
               }

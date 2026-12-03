@@ -1,9 +1,11 @@
 import { SOURCE_URL } from './site';
 
 /**
- * The playground's demos. The slug joins the route folder, the dictionaries'
- * entries and the details below; it's a union, so a missing or misspelled
- * entry anywhere is a compile error. The order here is the playground's.
+ * The playground's demos, in the playground's order. The slug is a union, so
+ * the compiler checks the dictionaries' entries and DEMOS below. It does not
+ * check the page component, the route files or the empty @column files: those
+ * are added by hand (README, "Adding a demo"), and a missing route shows up
+ * as a 404 in the playground's frame.
  */
 export const DEMO_SLUGS = [
   'drive-in',

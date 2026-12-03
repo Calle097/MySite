@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import { Flower } from 'lucide-react';
 import './sakura.css';
 
+const PETALS = 14;
+/** Seconds between one petal starting to fall and the next. */
+const PETAL_STAGGER = 0.2;
+
 /**
  * A pill badge with cherry-blossom petals falling inside it. Petal positions
  * are randomized on the client only — generating them during render would
@@ -13,7 +17,7 @@ export function SakuraBadge({ label }: { label: string }) {
   const [positions, setPositions] = useState<number[]>([]);
 
   useEffect(() => {
-    setPositions(Array.from({ length: 14 }, () => Math.random() * 100));
+    setPositions(Array.from({ length: PETALS }, () => Math.random() * 100));
   }, []);
 
   return (
@@ -26,7 +30,7 @@ export function SakuraBadge({ label }: { label: string }) {
             <span
               key={i}
               className="sakura-petal absolute h-1 w-1 rounded-full bg-pink-400"
-              style={{ left: `${position}%`, top: '-2px', animationDelay: `${i * 0.2}s` }}
+              style={{ left: `${position}%`, top: '-2px', animationDelay: `${i * PETAL_STAGGER}s` }}
             />
           ))}
         </span>

@@ -1,12 +1,10 @@
 'use client';
 
 import type { MouseEvent } from 'react';
+import type { IndexItem } from '@/lib/fancy/page-index';
 import { twoDigits } from '@/lib/format';
 import { stagger } from '@/lib/motion';
 import { SiteLink } from '../SiteLink';
-
-/** A section of this page: `href` is its #id. */
-export type IndexItem = { href: string; title: string };
 
 /**
  * A numbered list of the page's sections, the current one marked. Used by

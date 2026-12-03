@@ -117,7 +117,6 @@
     .fc-version-option {
       position: relative;
       padding: 0.2rem 0.4rem;
-      transition: color 0.3s ease;
 
       &::after {
         content: '';
@@ -143,12 +142,8 @@
     }
 
     @media (hover: hover) {
-      .fc-version-option:hover {
-        color: var(--fc-fg);
-
-        &::after {
-          transform: none;
-        }
+      .fc-version-option:hover::after {
+        transform: none;
       }
     }
 

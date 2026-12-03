@@ -8,7 +8,8 @@
    One file per part, in cascade order: within the layer later files win
    ties, so keep the order. A part's own motion ends its file, behind the
    reduced-motion gate.
-     base        view transition, tokens, page, label, dashed links, mask edge
+     base        view transition, tokens, page, label, links that brighten,
+                 dashed links, mask edge
      layout      the column and the content
      header      the column's header: sideways Menu, language list
      hero        the page's title, in the column
@@ -20,7 +21,8 @@
      footer
      narrow      below 900px: one column, the phone bar
      phone-menu  the phone menu
-     motion      what runs across parts: the arrival fade, scroll reveals */
+     motion      what runs across parts: the arrival fade, the rising line,
+                 scroll reveals */
 
 @import './fancy/base.css';
 @import './fancy/layout.css';

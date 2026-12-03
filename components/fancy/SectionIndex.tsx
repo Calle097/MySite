@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { setCurrentSection, setPageIndex, useCurrentSection } from '@/lib/fancy/page-index';
+import { setCurrentSection, setPageIndex, useCurrentSection, type IndexItem } from '@/lib/fancy/page-index';
 import { twoDigits } from '@/lib/format';
 import { reducedMotion } from '@/lib/motion';
-import { SectionList, type IndexItem } from './SectionList';
+import { SectionList } from './SectionList';
 
 /**
  * The index at the bottom of the column: its label, a counter that rolls to
@@ -57,14 +57,14 @@ export function SectionIndex({ label, menuLabel, items }: { label: string; menuL
 /**
  * Follows which section is in the middle of the view. The last section may
  * never reach the middle on a short page end, so at the very bottom it is
- * the current one.
+ * the current one. A section is found by its row's anchor; one that isn't
+ * on the page is skipped, and the others keep their own rows.
  */
 function useSectionSpy(items: readonly IndexItem[]) {
   useEffect(() => {
-    const sections = items
-      .map((item) => document.getElementById(item.href.slice(1)))
-      .filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
+    const sections = items.map((item) => document.getElementById(item.href.slice(1)));
+    const last = sections.findLastIndex((el) => el !== null);
+    if (last === -1) return;
 
     const spy = new IntersectionObserver(
       (entries) => {
@@ -74,10 +74,10 @@ function useSectionSpy(items: readonly IndexItem[]) {
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    sections.forEach((s) => spy.observe(s));
+    sections.forEach((s) => s && spy.observe(s));
 
     const atEnd = () => {
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) setCurrentSection(sections.length - 1);
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) setCurrentSection(last);
     };
     addEventListener('scroll', atEnd, { passive: true });
 

@@ -1,6 +1,6 @@
 import { DICTS, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
-import { EMAIL, GITHUB_URL, NAME, SOURCE_URL } from '@/lib/site';
+import { NAME, elsewhere } from '@/lib/site';
 import { LangSwitcher } from './LangSwitcher';
 import { MobileMenu } from './MobileMenu';
 import { PlainVersionSwitch } from './PlainVersionSwitch';
@@ -58,7 +58,7 @@ export function SiteChrome({
           {settings}
         </nav>
 
-        <MobileMenu label="menu ▾" navLabel={dict.nav.pages}>
+        <MobileMenu label={`${dict.nav.menu.toLowerCase()} ▾`} navLabel={dict.nav.pages}>
           {pageLinks}
           {settings}
         </MobileMenu>
@@ -73,15 +73,11 @@ export function SiteChrome({
       <footer className="site-chrome only-plain gutter mt-28 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t py-6 label border-secondary-darker text-muted-foreground">
         <span>{dict.footer.location}</span>
         <span className="flex gap-6">
-          <a href={`mailto:${EMAIL}`} className="transition-colors hover:text-brand-accent">
-            {dict.footer.email}
-          </a>
-          <a href={GITHUB_URL} className="transition-colors hover:text-brand-accent">
-            {dict.footer.github}
-          </a>
-          <a href={SOURCE_URL} className="transition-colors hover:text-brand-accent">
-            {dict.footer.source}
-          </a>
+          {elsewhere(dict).map(({ href, label }) => (
+            <a key={href} href={href} className="transition-colors hover:text-brand-accent">
+              {label}
+            </a>
+          ))}
         </span>
       </footer>
 

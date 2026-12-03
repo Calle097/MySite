@@ -15,7 +15,6 @@ export function CopyEmail({ email, copy, copied }: { email: string; copy: string
   return (
     <button
       type="button"
-      className="copy-email"
       onClick={() => {
         navigator.clipboard?.writeText(email).then(
           () => setDone(true),

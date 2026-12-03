@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { EASE_CURVE } from '@/lib/motion';
 
 export interface DriveInItem {
   icon: LucideIcon;
@@ -41,7 +42,10 @@ const VAN_PATH =
 const WINDOW_PATH =
   'M 327 22 L 380 53 Q 386 57 377 57 L 332 57 Q 322 57 322 47 L 322 30 Q 322 19 327 22 Z';
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+/** How far a card drives in from the side, in px: far on the two-column
+    layout, short on one column, where a long entry strands the cards outside
+    the section clip mid-flight. */
+const DRIVE_DISTANCE = { wide: 240, narrow: 100 };
 
 /** Below this |x| the item is treated as parked → it settles from van to card. */
 const SETTLE_PX = 4;
@@ -92,7 +96,9 @@ function VehicleCard({ item, index, distance, wide, canHover, progress }: {
       onTap={() => !canHover && setTapped((v) => !v)}
       animate={{ y: on ? -5 : 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      className="relative aspect-[420/130] w-full max-w-[360px] cursor-pointer touch-manipulation select-none lg:cursor-default"
+      className={`relative aspect-[420/130] w-full max-w-[360px] touch-manipulation select-none ${
+        canHover ? 'cursor-default' : 'cursor-pointer'
+      }`}
     >
       <svg
         className="absolute inset-0 h-full w-full overflow-visible"
@@ -109,7 +115,7 @@ function VehicleCard({ item, index, distance, wide, canHover, progress }: {
           d={REST_PATH}
           initial={false}
           animate={{ d: van ? VAN_PATH : REST_PATH }}
-          transition={{ duration: 0.4, ease: EASE }}
+          transition={{ duration: 0.4, ease: EASE_CURVE }}
           fill="var(--color-background)"
           vectorEffect="non-scaling-stroke"
           style={{
@@ -131,7 +137,7 @@ function VehicleCard({ item, index, distance, wide, canHover, progress }: {
             r={7}
             fill="var(--color-secondary-darker)"
             animate={{ opacity: van ? 1 : 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
+            transition={{ duration: 0.3, ease: EASE_CURVE }}
           />
         ))}
 
@@ -140,7 +146,7 @@ function VehicleCard({ item, index, distance, wide, canHover, progress }: {
           d={WINDOW_PATH}
           fill="color-mix(in srgb, var(--color-brand-accent) 16%, transparent)"
           animate={{ opacity: van ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: EASE }}
+          transition={{ duration: 0.3, ease: EASE_CURVE }}
         />
       </svg>
 
@@ -154,7 +160,7 @@ function VehicleCard({ item, index, distance, wide, canHover, progress }: {
           className="absolute inset-0 rounded-xl"
           style={{ background: 'color-mix(in srgb, var(--color-brand-accent) 12%, transparent)' }}
           animate={{ opacity: van ? 0 : 1 }}
-          transition={{ duration: 0.25, ease: EASE }}
+          transition={{ duration: 0.25, ease: EASE_CURVE }}
         />
         <item.icon className="relative h-5 w-5 text-brand-accent" />
       </span>
@@ -177,8 +183,7 @@ export function DriveInCards({ items }: { items: DriveInItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.92', 'center 0.55'] });
 
-  // Short drive-in on small screens: a long entry on a narrow viewport
-  // strands the cards outside the section clip mid-flight.
+  // Two columns from the lg breakpoint (1024px), as the grid below.
   const [wide, setWide] = useState(true);
   // Hover vs tap is a device capability, not a width.
   const [canHover, setCanHover] = useState(true);
@@ -201,7 +206,7 @@ export function DriveInCards({ items }: { items: DriveInItem[] }) {
   return (
     <div ref={ref} className="grid justify-items-center gap-x-10 gap-y-6 lg:grid-cols-2">
       {items.map((item, i) => (
-        <VehicleCard key={item.title} item={item} index={i} distance={wide ? 240 : 100} wide={wide} canHover={canHover} progress={scrollYProgress} />
+        <VehicleCard key={item.title} item={item} index={i} distance={wide ? DRIVE_DISTANCE.wide : DRIVE_DISTANCE.narrow} wide={wide} canHover={canHover} progress={scrollYProgress} />
       ))}
     </div>
   );

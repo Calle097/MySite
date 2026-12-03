@@ -1,7 +1,18 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './chip-composer.css';
+import {
+  CHIP_ATTR,
+  MARKER_ATTR,
+  ZWSP,
+  createChip,
+  createMarker,
+  readSegments,
+  search,
+  type Destination,
+  type Segment,
+} from './chip-composer-model';
 
 /**
  * An @-mention composer built directly on DOM Range/Selection — no Lexical,
@@ -26,97 +37,13 @@ export interface ComposerStrings {
   resultsLabel: string;
 }
 
-type Destination = { id: string; name: string; keywords: string };
-
-const DESTINATIONS: Destination[] = [
-  { id: 'paris', name: 'Paris', keywords: 'louvre seine france' },
-  { id: 'london', name: 'London', keywords: 'thames tube england' },
-  { id: 'rome', name: 'Rome', keywords: 'colosseum italy' },
-  { id: 'berlin', name: 'Berlin', keywords: 'wall germany' },
-  { id: 'madrid', name: 'Madrid', keywords: 'prado spain' },
-  { id: 'lisbon', name: 'Lisbon', keywords: 'tram hills portugal' },
-  { id: 'vienna', name: 'Vienna', keywords: 'opera austria' },
-  { id: 'prague', name: 'Prague', keywords: 'bridge castle czech' },
-  { id: 'amsterdam', name: 'Amsterdam', keywords: 'canals netherlands' },
-  { id: 'athens', name: 'Athens', keywords: 'acropolis greece' },
-  { id: 'dublin', name: 'Dublin', keywords: 'pubs ireland' },
-  { id: 'oslo', name: 'Oslo', keywords: 'fjord norway' },
-  { id: 'warsaw', name: 'Warsaw', keywords: 'old town poland' },
-  { id: 'budapest', name: 'Budapest', keywords: 'danube baths hungary' },
-  { id: 'zurich', name: 'Zurich', keywords: 'lake switzerland' },
-  { id: 'porto', name: 'Porto', keywords: 'douro wine portugal' },
-];
-
-const ZWSP = '​';
-const MARKER_ATTR = 'data-marker';
-const CHIP_ATTR = 'data-chip-id';
-
 /** Palette width: the one place it is set (the positioning maths reads it
     too). */
 const PALETTE_WIDTH = 232;
 /** Ids are derived from a useId() prefix so two composers on one page can't
-    collide — the same reason TimePicker takes an idPrefix. */
+    collide, as with the time picker's columns. */
 const listboxId = (uid: string) => `${uid}-destinations`;
 const optionId = (uid: string, id: string) => `${uid}-option-${id}`;
-
-/** Elements contenteditable uses to start a new line. */
-const BLOCK_TAGS = new Set(['DIV', 'P', 'LI', 'BLOCKQUOTE', 'PRE', 'H1', 'H2', 'H3']);
-
-type Segment = { type: 'text'; value: string } | { type: 'chip'; id: string; name: string };
-
-function search(query: string): Destination[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return DESTINATIONS.slice(0, 6);
-  return DESTINATIONS.map((d) => {
-    let score = -1;
-    if (d.name.toLowerCase().startsWith(q)) score = 0;
-    else if (d.name.toLowerCase().includes(q)) score = 1;
-    else if (d.keywords.toLowerCase().includes(q)) score = 2;
-    return { d, score };
-  })
-    .filter((r) => r.score >= 0)
-    .sort((a, b) => a.score - b.score)
-    .slice(0, 6)
-    .map((r) => r.d);
-}
-
-function readSegments(root: HTMLElement): Segment[] {
-  const segments: Segment[] = [];
-  const pushText = (value: string) => {
-    const clean = value.replaceAll(ZWSP, '');
-    if (!clean) return;
-    const last = segments.at(-1);
-    if (last?.type === 'text') last.value += clean;
-    else segments.push({ type: 'text', value: clean });
-  };
-  // Browsers disagree about how a new line is represented. Firefox emits bare
-  // <br>s; Chrome wraps each line in a <div> and puts a filler <br> inside an
-  // empty one. So a line break is "entering a block after the first" OR "a
-  // <br> that has something after it" — a trailing <br> is only there to give
-  // an empty block height, and counting it too would double every blank line.
-  let blocksSeen = 0;
-  const walk = (node: Node) => {
-    if (node.nodeType === Node.TEXT_NODE) return pushText(node.textContent ?? '');
-    if (!(node instanceof HTMLElement)) return;
-    if (node.hasAttribute(MARKER_ATTR)) return;
-    const chipId = node.getAttribute(CHIP_ATTR);
-    if (chipId) {
-      segments.push({ type: 'chip', id: chipId, name: node.getAttribute('data-chip-name') ?? '' });
-      return;
-    }
-    if (node.tagName === 'BR') {
-      if (node.nextSibling) pushText('\n');
-      return;
-    }
-    if (BLOCK_TAGS.has(node.tagName)) {
-      if (blocksSeen > 0 || segments.length > 0) pushText('\n');
-      blocksSeen++;
-    }
-    node.childNodes.forEach(walk);
-  };
-  root.childNodes.forEach(walk);
-  return segments;
-}
 
 export function ChipComposer({ strings }: { strings: ComposerStrings }) {
   const uid = useId();
@@ -178,12 +105,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     sel?.addRange(range);
 
     getMarker()?.remove();
-    const marker = document.createElement('span');
-    marker.setAttribute(MARKER_ATTR, '1');
-    marker.contentEditable = 'false';
-    marker.className = 'inline-block w-0 overflow-hidden align-baseline';
-    marker.textContent = ZWSP;
-
+    const marker = createMarker();
     const prefix = document.createTextNode('@');
     range.insertNode(prefix);
     range.insertNode(marker);
@@ -242,22 +164,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     replace.deleteContents();
     marker.remove();
 
-    const chip = document.createElement('span');
-    chip.contentEditable = 'false';
-    chip.setAttribute(CHIP_ATTR, dest.id);
-    chip.setAttribute('data-chip-name', dest.name);
-    chip.className = 'composer-chip mx-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 text-sm font-medium';
-
-    const label = document.createElement('span');
-    label.className = 'pointer-events-none';
-    label.textContent = dest.name;
-    const x = document.createElement('button');
-    x.type = 'button';
-    x.setAttribute('data-remove', '1');
-    x.setAttribute('aria-label', strings.removeChip.replace('{name}', dest.name));
-    x.className = 'composer-chip-x cursor-pointer leading-none';
-    x.textContent = '×';
-    chip.append(label, x);
+    const chip = createChip(dest, strings.removeChip.replace('{name}', dest.name));
     replace.insertNode(chip);
 
     const next = document.createRange();
@@ -329,10 +236,13 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
 
   // The listeners below are registered once, against document and the editor
   // node, but must call into the *current* render's closures. One ref
-  // reassigned every render does that. Declared here, after the functions it
+  // updated after every render does that (in a layout effect, so it is current
+  // before any event can fire). Declared here, after the functions it
   // captures, so nothing is read before it exists.
   const latest = useRef({ open, openPalette, closePalette, readQuery });
-  latest.current = { open, openPalette, closePalette, readQuery };
+  useLayoutEffect(() => {
+    latest.current = { open, openPalette, closePalette, readQuery };
+  });
 
   // The @ trigger listens to the native beforeinput: it always reports the
   // typed character, where React's synthesised onBeforeInput may carry no
@@ -492,11 +402,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
           // matching. The readout below uses the same emptiness.
           data-placeholder={strings.empty}
           data-empty={segments.length === 0 || undefined}
-          className="composer-editor min-h-24 w-full border p-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
-          style={{
-            borderColor: 'var(--color-secondary-darker)',
-            background: 'color-mix(in srgb, var(--color-foreground) 5%, transparent)',
-          }}
+          className="composer-editor field-surface min-h-24 w-full border p-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
           onKeyDown={onKeyDown}
           onInput={onInput}
           onMouseDown={onMouseDown}
@@ -507,36 +413,17 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
         />
 
         {open && anchor && (
-          <div
+          <Palette
             id={listboxId(uid)}
-            role="listbox"
-            aria-label={strings.resultsLabel}
-            className="absolute z-20 border border-secondary-darker bg-background shadow-2xl"
-            style={{ top: anchor.top, left: anchor.left, width: PALETTE_WIDTH }}
-          >
-            {results.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{strings.noResults}</p>}
-            {results.map((d, i) => (
-              <button
-                key={d.id}
-                id={optionId(uid, d.id)}
-                role="option"
-                aria-selected={i === activeIndex}
-                type="button"
-                tabIndex={-1}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  insertChip(d);
-                }}
-                onMouseEnter={() => setActiveIndex(i)}
-                className="block w-full cursor-pointer px-3 py-2 text-left text-sm"
-                style={{
-                  background: i === activeIndex ? 'color-mix(in srgb, var(--color-brand-accent) 18%, transparent)' : undefined,
-                }}
-              >
-                {d.name}
-              </button>
-            ))}
-          </div>
+            optionId={(id) => optionId(uid, id)}
+            label={strings.resultsLabel}
+            noResults={strings.noResults}
+            anchor={anchor}
+            results={results}
+            activeIndex={activeIndex}
+            onPick={insertChip}
+            onHover={setActiveIndex}
+          />
         )}
       </div>
 
@@ -553,11 +440,69 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
           <button
             type="button"
             onClick={clear}
-            className="ml-6 cursor-pointer underline underline-offset-4 text-brand-accent">
+            className="ml-6 underline underline-offset-4 text-brand-accent"
+          >
             {strings.clear}
           </button>
         </p>
       </div>
+    </div>
+  );
+}
+
+/** The destination list under the caret. Options take the press, not the
+    click, so the editor keeps its selection. */
+function Palette({
+  id,
+  optionId,
+  label,
+  noResults,
+  anchor,
+  results,
+  activeIndex,
+  onPick,
+  onHover,
+}: {
+  id: string;
+  optionId: (destinationId: string) => string;
+  label: string;
+  noResults: string;
+  anchor: { top: number; left: number };
+  results: Destination[];
+  activeIndex: number;
+  onPick: (dest: Destination) => void;
+  onHover: (index: number) => void;
+}) {
+  return (
+    <div
+      id={id}
+      role="listbox"
+      aria-label={label}
+      className="absolute z-20 border border-secondary-darker bg-background shadow-2xl"
+      style={{ top: anchor.top, left: anchor.left, width: PALETTE_WIDTH }}
+    >
+      {results.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{noResults}</p>}
+      {results.map((d, i) => (
+        <button
+          key={d.id}
+          id={optionId(d.id)}
+          role="option"
+          aria-selected={i === activeIndex}
+          type="button"
+          tabIndex={-1}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            onPick(d);
+          }}
+          onMouseEnter={() => onHover(i)}
+          className="block w-full px-3 py-2 text-left text-sm"
+          style={{
+            background: i === activeIndex ? 'color-mix(in srgb, var(--color-brand-accent) 18%, transparent)' : undefined,
+          }}
+        >
+          {d.name}
+        </button>
+      ))}
     </div>
   );
 }

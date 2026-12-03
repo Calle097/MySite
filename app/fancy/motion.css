@@ -38,16 +38,18 @@
         opacity: var(--fc-arrive);
       }
 
-      /* Scroll reveals. */
-      /* The edge itself is in base.css. */
-      [data-reveal='mask'] [data-line] {
-        > span {
-          transition: transform 1.2s var(--fc-ease);
-        }
+      /* A line rising from behind its edge (base.css): the home title's
+         lines on the scroll reveal, the phone menu's pages as it opens
+         (phone-menu.css). Each sets its own delay. */
+      :is(.fc-mask, [data-reveal='mask'] [data-line]) > span {
+        transition-property: transform;
+        transition-duration: 1.2s;
+        transition-timing-function: var(--fc-ease);
+      }
 
-        &:nth-child(2) > span {
-          transition-delay: 90ms;
-        }
+      /* Scroll reveals. */
+      [data-reveal='mask'] [data-line]:nth-child(2) > span {
+        transition-delay: 90ms;
       }
 
       [data-reveal='rise'] {

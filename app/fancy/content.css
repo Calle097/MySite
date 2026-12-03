@@ -22,8 +22,8 @@
       &::before {
         content: counter(fc-section, decimal-leading-zero);
         font-family: var(--fc-mono);
-        font-size: 0.72rem;
-        letter-spacing: 0.14em;
+        font-size: var(--fc-label-size);
+        letter-spacing: var(--fc-label-track);
         color: var(--fc-muted);
       }
 
@@ -70,8 +70,8 @@
         display: block;
         margin-bottom: 0.6rem;
         padding: 0;
-        font-size: 0.72rem;
-        letter-spacing: 0.14em;
+        font-size: var(--fc-label-size);
+        letter-spacing: var(--fc-label-track);
       }
 
       [data-part='title'] {
@@ -93,8 +93,8 @@
 
       [data-part='stack'] {
         margin-top: 0.9rem;
-        font-size: 0.72rem;
-        letter-spacing: 0.14em;
+        font-size: var(--fc-label-size);
+        letter-spacing: var(--fc-label-track);
         line-height: 1.7;
         text-transform: uppercase;
       }

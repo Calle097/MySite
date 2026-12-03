@@ -1,5 +1,5 @@
 import { DICTS, type Lang } from '@/lib/i18n';
-import { DemoLayout } from '@/components/fancy/DemoLayout';
+import { DemoLayout } from '@/components/DemoLayout';
 import '@/components/demos/css-effects.css';
 
 // Everything on this page animates with CSS alone; there is no JavaScript.
@@ -7,8 +7,8 @@ export function CssEffectsDemoPage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang].demos.css;
 
   return (
-    <DemoLayout lang={lang} slug="css-effects">
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-14 px-6">
+    <DemoLayout lang={lang} slug="css-effects" center>
+      <div className="flex flex-col items-center gap-14">
         <p className="text-center label text-muted-foreground">
           {dict.hint}
         </p>

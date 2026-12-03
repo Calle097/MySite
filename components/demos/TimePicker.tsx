@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { reducedMotion } from '@/lib/motion';
+import { twoDigits } from '@/lib/format';
+import { COLUMN_HEADER_HEIGHT, ITEM_HEIGHT, TimePickerColumn, VISIBLE_ITEMS } from './TimePickerColumn';
 
 /**
  * Scrollable hour/minute picker. Built for a client project after every free
  * time-picker library misbehaved somewhere (mobile scrolling, controlled
  * values, popover clipping) — writing one was faster. Selection is staged
  * until OK; "now" applies immediately; hours/minutes can be disabled per slot.
+ * The demo page only uses value, onChange and labels: the placeholder and the
+ * two shouldDisable* props are the component's API, kept working for anyone
+ * who lifts it.
  */
 
 export interface TimePickerLabels {
@@ -30,23 +34,19 @@ export interface TimePickerProps {
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,10 … 55
-const ITEM_HEIGHT = 32;
 const POPOVER_WIDTH = 168;
-/** Rows shown per column; the popover height is derived from it. */
-const VISIBLE_ITEMS = 7;
-/** Column header + its bottom rule. */
-const COLUMN_HEADER_HEIGHT = 34;
+/** The hour and minute columns with their headers. */
+const COLUMNS_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS + COLUMN_HEADER_HEIGHT;
 /** The "now" / OK row under the columns. Deliberately a touch generous: it
     only feeds the "is there room below?" test, and over-estimating flips the
     popover above the trigger slightly early, which is harmless. Under-
     estimating would let it overlap the trigger, which is not. */
 const FOOTER_HEIGHT = 40;
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Stable option ids for aria-activedescendant; useId keeps two pickers on
-    the same page from colliding. */
-const optionId = (prefix: string, value: number) => `${prefix}-${value}`;
+const POPOVER_HEIGHT = COLUMNS_HEIGHT + FOOTER_HEIGHT;
+/** Least space kept between the popover and the window's edge. */
+const VIEWPORT_MARGIN = 8;
+/** Space between the trigger and the popover. */
+const TRIGGER_GAP = 4;
 
 /** Parses "HH:mm"; anything else, or out of range, is null. (isFinite, since
     "12" with no colon gives an undefined minute, which isNaN lets through.) */
@@ -58,123 +58,6 @@ function parseHHmm(v?: string | null): { h: number; m: number } | null {
   if (!Number.isInteger(h) || !Number.isInteger(m)) return null;
   if (h < 0 || h > 23 || m < 0 || m > 59) return null;
   return { h, m };
-}
-
-function ScrollColumn({
-  items,
-  selected,
-  onSelect,
-  isDisabled,
-  label,
-  idPrefix,
-  visibleItems = VISIBLE_ITEMS,
-}: {
-  items: number[];
-  selected: number;
-  onSelect: (v: number) => void;
-  isDisabled?: (v: number) => boolean;
-  label: string;
-  idPrefix: string;
-  visibleItems?: number;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Arrow / Home / End move the selection, so reaching hour 23 costs a held
-  // key rather than 23 Tab presses. Focus stays on the listbox itself and
-  // aria-activedescendant reports which option is current.
-  const onColumnKeyDown = (e: React.KeyboardEvent) => {
-    // -1 when a controlled value sits off the 5-minute grid; treat that as
-    // "before the first row" so ArrowDown still enters the list.
-    const idx = items.indexOf(selected);
-    const from = idx === -1 ? -1 : idx;
-
-    // Each key is "start here, then step this way until a row is selectable".
-    const move = {
-      ArrowDown: { start: from, step: 1 },
-      ArrowUp: { start: from, step: -1 },
-      Home: { start: -1, step: 1 },
-      End: { start: items.length, step: -1 },
-    }[e.key];
-    if (!move) return;
-    e.preventDefault();
-    const { start, step } = move;
-
-    // Walk past disabled rows, so the arrows never stop on a blocked slot.
-    for (let i = start + step; i >= 0 && i < items.length; i += step) {
-      const value = items[i];
-      if (!isDisabled?.(value)) {
-        onSelect(value);
-        return;
-      }
-    }
-  };
-
-  // Centre the selected row in the visible area: put its midpoint
-  // (idx * H + H/2) at the midpoint of the viewport (visibleItems * H / 2).
-  const firstScroll = useRef(true);
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const idx = items.indexOf(selected);
-    if (idx === -1) return;
-    const target = idx * ITEM_HEIGHT + ITEM_HEIGHT / 2 - (visibleItems * ITEM_HEIGHT) / 2;
-    // Jump on open, glide on later changes — smooth-scrolling from 0 every
-    // time the popover mounts animates the list out from under the finger.
-    el.scrollTo({ top: Math.max(0, target), behavior: firstScroll.current || reducedMotion() ? 'auto' : 'smooth' });
-    firstScroll.current = false;
-  }, [selected, items, visibleItems]);
-
-  return (
-    <div className="flex min-w-0 flex-1 flex-col">
-      <div
-        className="select-none border-b py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.15em] border-secondary-darker text-muted-foreground"
-      >
-        {label}
-      </div>
-      <div
-        ref={containerRef}
-        role="listbox"
-        aria-label={label}
-        aria-activedescendant={items.includes(selected) ? optionId(idPrefix, selected) : undefined}
-        tabIndex={0}
-        onKeyDown={onColumnKeyDown}
-        className="flex-1 overflow-y-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-brand-accent"
-        style={{ maxHeight: ITEM_HEIGHT * visibleItems }}
-      >
-        {items.map((v) => {
-          const disabled = isDisabled?.(v);
-          const active = v === selected;
-          return (
-            <button
-              key={v}
-              id={optionId(idPrefix, v)}
-              role="option"
-              aria-selected={active}
-              // aria-disabled, not the disabled attribute: a disabled button
-              // drops out of the accessibility tree entirely, so a screen
-              // reader can't tell an unavailable slot from one that isn't there.
-              aria-disabled={disabled || undefined}
-              type="button"
-              tabIndex={-1}
-              onClick={() => !disabled && onSelect(v)}
-              // aria-disabled: variants, to match the attribute above.
-              className={`w-full cursor-pointer text-center text-sm tabular-nums transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-30 ${
-                active && !disabled ? 'font-semibold' : ''
-              }`}
-              style={{
-                height: ITEM_HEIGHT,
-                lineHeight: `${ITEM_HEIGHT}px`,
-                background: active && !disabled ? 'var(--color-brand-accent)' : undefined,
-                color: active && !disabled ? 'var(--color-background)' : 'var(--color-foreground)',
-              }}
-            >
-              {pad(v)}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 export function TimePicker({
@@ -189,7 +72,7 @@ export function TimePicker({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const position = usePopoverPosition(open, triggerRef);
 
   const [localHour, setLocalHour] = useState(() => parseHHmm(value)?.h ?? 12);
   const [localMinute, setLocalMinute] = useState(() => parseHHmm(value)?.m ?? 0);
@@ -203,41 +86,14 @@ export function TimePicker({
     }
   }, [value, open]);
 
-  const updatePosition = useCallback(() => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const margin = 8;
-    // Centered under the trigger, clamped to the viewport
-    let left = rect.left + rect.width / 2 - POPOVER_WIDTH / 2;
-    left = Math.min(left, window.innerWidth - margin - POPOVER_WIDTH);
-    left = Math.max(left, margin);
-
-    // Flip above the trigger when there isn't room below: the popover is
-    // fixed, so an overflowing one could never be scrolled into view.
-    const height = ITEM_HEIGHT * VISIBLE_ITEMS + COLUMN_HEADER_HEIGHT + FOOTER_HEIGHT;
-    const below = rect.bottom + 4;
-    const top = below + height + margin > window.innerHeight ? Math.max(margin, rect.top - 4 - height) : below;
-
-    setPosition((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
-    };
-  }, [open, updatePosition]);
-
   const close = useCallback(() => {
     setOpen(false);
     // Focus goes back to the trigger. preventScroll: this also runs on an
     // outside click, when the trigger may be scrolled out of view.
     triggerRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useDismiss(open, close, triggerRef, popoverRef);
 
   // Focus the popover once per opening, so Tab moves into the columns.
   // Latched: `position` changes on every scroll and resize, and must not
@@ -253,33 +109,13 @@ export function TimePicker({
     focusedThisOpen.current = true;
   }, [open, position]);
 
-  // Outside click + Escape
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (
-        !popoverRef.current?.contains(e.target as Node) &&
-        !triggerRef.current?.contains(e.target as Node)
-      ) {
-        close();
-      }
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, close]);
-
   /** A disabled slot can be scrolled to, so OK and "now" check it too. */
   const isBlocked = (h: number, m: number) => !!shouldDisableHour?.(h) || !!shouldDisableMinute?.(m);
   const okBlocked = isBlocked(localHour, localMinute);
 
   const handleOk = () => {
     if (okBlocked) return;
-    onChange?.(`${pad(localHour)}:${pad(localMinute)}`);
+    onChange?.(`${twoDigits(localHour)}:${twoDigits(localMinute)}`);
     close();
   };
 
@@ -297,7 +133,7 @@ export function TimePicker({
       setLocalMinute(m);
       return;
     }
-    onChange?.(`${pad(h)}:${pad(m)}`);
+    onChange?.(`${twoDigits(h)}:${twoDigits(m)}`);
     close();
   };
 
@@ -311,17 +147,14 @@ export function TimePicker({
           aria-expanded={open}
           aria-label={`${labels.hours} / ${labels.minutes}${value ? `: ${value}` : ''}`}
           onClick={() => setOpen((p) => !p)}
-          className="w-full cursor-pointer border py-2 pl-3 pr-9 text-left text-sm transition-colors"
-          style={{
-            borderColor: 'var(--color-secondary-darker)',
-            background: 'color-mix(in srgb, var(--color-foreground) 5%, transparent)',
-            color: value ? 'var(--color-foreground)' : 'var(--color-muted-foreground)',
-          }}
+          className="field-surface w-full border py-2 pl-3 pr-9 text-left text-sm transition-colors"
+          style={{ color: value ? 'var(--color-foreground)' : 'var(--color-muted-foreground)' }}
         >
           <span className={value ? 'tabular-nums' : ''}>{value || placeholder}</span>
         </button>
         <svg
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24"
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -342,17 +175,15 @@ export function TimePicker({
             role="dialog"
             tabIndex={-1}
             aria-label={`${labels.hours} / ${labels.minutes}`}
-            className="fixed z-50 flex flex-col border shadow-2xl"
+            className="fixed z-50 flex flex-col border shadow-2xl border-secondary-darker bg-background"
             style={{
               top: position.top,
               left: position.left,
               width: POPOVER_WIDTH,
-              background: 'var(--color-background)',
-              borderColor: 'var(--color-secondary-darker)',
             }}
           >
-            <div className="flex px-1.5 pt-1.5" style={{ height: ITEM_HEIGHT * VISIBLE_ITEMS + COLUMN_HEADER_HEIGHT }}>
-              <ScrollColumn
+            <div className="flex px-1.5 pt-1.5" style={{ height: COLUMNS_HEIGHT }}>
+              <TimePickerColumn
                 label={labels.hours}
                 items={HOURS}
                 selected={localHour}
@@ -361,7 +192,7 @@ export function TimePicker({
                 idPrefix={`${uid}-h`}
               />
               <div className="w-px shrink-0 bg-secondary-darker" />
-              <ScrollColumn
+              <TimePickerColumn
                 label={labels.minutes}
                 items={MINUTES}
                 selected={localMinute}
@@ -370,19 +201,19 @@ export function TimePicker({
                 idPrefix={`${uid}-m`}
               />
             </div>
-            <div
-              className="flex items-center justify-between border-t px-2 py-1.5 border-secondary-darker">
+            <div className="flex items-center justify-between border-t border-secondary-darker px-2 py-1.5">
               <button
                 type="button"
                 onClick={handleNow}
-                className="cursor-pointer font-mono text-xs underline underline-offset-4 text-brand-accent">
+                className="font-mono text-xs underline underline-offset-4 text-brand-accent"
+              >
                 {labels.now}
               </button>
               <button
                 type="button"
                 onClick={handleOk}
                 disabled={okBlocked}
-                className="cursor-pointer px-3 py-1 font-mono text-xs font-semibold bg-brand-accent text-background disabled:cursor-not-allowed disabled:opacity-40"
+                className="px-3 py-1 font-mono text-xs font-semibold bg-brand-accent text-background disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {labels.ok}
               </button>
@@ -392,4 +223,63 @@ export function TimePicker({
         )}
     </>
   );
+}
+
+/** Where the fixed popover goes while it is open: centred under the trigger
+    and kept on screen, following scrolls and resizes. Null until measured. */
+function usePopoverPosition(open: boolean, triggerRef: React.RefObject<HTMLElement | null>) {
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      // Centered under the trigger, clamped to the viewport
+      let left = rect.left + rect.width / 2 - POPOVER_WIDTH / 2;
+      left = Math.min(left, window.innerWidth - VIEWPORT_MARGIN - POPOVER_WIDTH);
+      left = Math.max(left, VIEWPORT_MARGIN);
+
+      // Flip above the trigger when there isn't room below: the popover is
+      // fixed, so an overflowing one could never be scrolled into view.
+      const below = rect.bottom + TRIGGER_GAP;
+      const fitsBelow = below + POPOVER_HEIGHT + VIEWPORT_MARGIN <= window.innerHeight;
+      const top = fitsBelow ? below : Math.max(VIEWPORT_MARGIN, rect.top - TRIGGER_GAP - POPOVER_HEIGHT);
+
+      setPosition((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [open, triggerRef]);
+
+  return position;
+}
+
+/** Closes the popover on a press outside it and on Escape. */
+function useDismiss(
+  open: boolean,
+  close: () => void,
+  triggerRef: React.RefObject<HTMLElement | null>,
+  popoverRef: React.RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!popoverRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) {
+        close();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, close, triggerRef, popoverRef]);
 }

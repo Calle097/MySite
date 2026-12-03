@@ -32,15 +32,8 @@
     }
 
     /* The pages, in the column or unfolded across the window. */
-    :is(.fc-header-nav, .fc-header-more) {
-      a {
-        transition: color 0.3s ease;
-      }
-
-      a:hover,
-      a[aria-current='page'] {
-        color: var(--fc-fg);
-      }
+    :is(.fc-header-nav, .fc-header-more) a[aria-current='page'] {
+      color: var(--fc-fg);
     }
 
     /* Always the last column, so it stays right when the nav folds away. */
@@ -125,13 +118,8 @@
     }
 
     /* EN ▾ and its list. */
-    .fc-lang-toggle {
-      transition: color 0.3s ease;
-
-      &:hover,
-      &[aria-expanded='true'] {
-        color: var(--fc-fg);
-      }
+    .fc-lang-toggle[aria-expanded='true'] {
+      color: var(--fc-fg);
     }
 
     .fc-caret {

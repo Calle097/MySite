@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { DICTS, LANGUAGES, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
-import { EMAIL, GITHUB_URL, SOURCE_URL } from '@/lib/site';
+import { elsewhere } from '@/lib/site';
 import { FancyHeader } from './FancyHeader';
 import { PhoneMenu } from './PhoneMenu';
 import type { ChromeLabels } from './types';
@@ -50,9 +50,11 @@ export function PageFrame({ lang, column, children }: { lang: Lang; column: Reac
         <footer className="fc-foot only-fancy">
           <span className="fc-mono">{dict.footer.location}</span>
           <nav className="fc-foot-links" aria-label={dict.footer.elsewhere}>
-            <a href={`mailto:${EMAIL}`}>{dict.footer.email}</a>
-            <a href={GITHUB_URL}>{dict.footer.github}</a>
-            <a href={SOURCE_URL}>{dict.footer.source}</a>
+            {elsewhere(dict).map(({ href, label }) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
           </nav>
         </footer>
       </div>

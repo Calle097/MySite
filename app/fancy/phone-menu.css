@@ -135,9 +135,9 @@
          another once the circle opens, then the rest follows; EN swaps the
          index for the languages (fade out, then they rise in). */
       .fc-menu {
+        /* The rise itself is shared with the home title (motion.css). */
         .fc-mask > span {
           transform: translateY(108%);
-          transition: transform 1.2s var(--fc-ease);
           transition-delay: calc(var(--i, 0) * 90ms);
         }
 

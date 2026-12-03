@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, ChevronUp, GripVertical, TrainFront } from 'lucide-react';
+import { twoDigits } from '@/lib/format';
 import type { Dict } from '@/lib/i18n';
 
 /**
@@ -11,11 +12,9 @@ import type { Dict } from '@/lib/i18n';
  * minutes after the previous activity ends, the whole afternoon shifting.
  */
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 /** Times are minutes since midnight, formatted only for display, so a wrap
     past midnight never loses a day. */
-const fmt = (mins: number) => `${pad(Math.floor(mins / 60) % 24)}:${pad(mins % 60)}`;
+const fmt = (mins: number) => `${twoDigits(Math.floor(mins / 60) % 24)}:${twoDigits(mins % 60)}`;
 
 /** Everything starts at 09:00. */
 const DAY_START = 9 * 60;
@@ -42,13 +41,7 @@ function recalcTimes(items: { title: string; minutes: number }[], startMin: numb
 
 function ActivityRow({ activity }: { activity: Timed }) {
   return (
-    <div
-      className="flex items-baseline justify-between gap-4 border px-4 py-3"
-      style={{
-        borderColor: 'var(--color-secondary-darker)',
-        background: 'color-mix(in srgb, var(--color-foreground) 4%, transparent)',
-      }}
-    >
+    <div className="field-surface flex items-baseline justify-between gap-4 border px-4 py-3">
       <span className="text-sm font-semibold">{activity.title}</span>
       <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
         {fmt(activity.start)} — {fmt(activity.end)}
@@ -66,20 +59,13 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
 
   const items = dict.activities;
 
-  const before = useMemo(() => recalcTimes(items.slice(0, trainPosition), DAY_START), [items, trainPosition]);
-
-  const { after, dep, arr } = useMemo(() => {
-    const lastEnd = before.at(-1)?.end;
-    const depart = lastEnd === undefined ? DAY_START : lastEnd + BOARDING_MIN;
-    // Arrival derives from the dictionary's own journey length, so the
-    // "1 h 25 min" label and this arithmetic can never disagree.
-    const arrive = depart + dict.train.minutes;
-    return {
-      after: recalcTimes(items.slice(trainPosition), arrive + TRANSFER_MIN),
-      dep: depart,
-      arr: arrive,
-    };
-  }, [items, trainPosition, before, dict.train.minutes]);
+  const before = recalcTimes(items.slice(0, trainPosition), DAY_START);
+  const lastEnd = before.at(-1)?.end;
+  const dep = lastEnd === undefined ? DAY_START : lastEnd + BOARDING_MIN;
+  // Arrival derives from the dictionary's own journey length, so the
+  // "1 h 25 min" label and this arithmetic can never disagree.
+  const arr = dep + dict.train.minutes;
+  const after = recalcTimes(items.slice(trainPosition), arr + TRANSFER_MIN);
 
   const move = (position: number) => {
     setTrainPosition(Math.max(0, Math.min(items.length, position)));
@@ -133,6 +119,21 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
     );
   };
 
+  // The activities on one side of the train, each followed by the drop zone
+  // after it. `first` is the index of the list's first activity in the day.
+  const activityList = (list: Timed[], first: number) =>
+    list.map((a, i) => (
+      <div key={a.title}>
+        {i > 0 && (
+          <p className="py-1 pl-4 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+            · {dict.walk}
+          </p>
+        )}
+        <ActivityRow activity={a} />
+        {dropZone(first + i + 1)}
+      </div>
+    ));
+
   return (
     <div className="mx-auto w-full max-w-xl">
       <p className="mb-5 text-center label text-muted-foreground">
@@ -140,17 +141,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
       </p>
 
       {dropZone(0)}
-      {before.map((a, i) => (
-        <div key={a.title}>
-          {i > 0 && (
-            <p className="py-1 pl-4 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              · {dict.walk}
-            </p>
-          )}
-          <ActivityRow activity={a} />
-          {dropZone(i + 1)}
-        </div>
-      ))}
+      {activityList(before, 0)}
 
       {/* the train — draggable, plus arrows for touch/keyboard */}
       <div
@@ -189,7 +180,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
             aria-label={dict.earlier}
             aria-disabled={trainPosition === 0 || undefined}
             onClick={() => move(trainPosition - 1)}
-            className="cursor-pointer p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
+            className="p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
           >
             <ChevronUp className="h-4 w-4" />
           </button>
@@ -198,7 +189,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
             aria-label={dict.later}
             aria-disabled={trainPosition === items.length || undefined}
             onClick={() => move(trainPosition + 1)}
-            className="cursor-pointer p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
+            className="p-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
           >
             <ChevronDown className="h-4 w-4" />
           </button>
@@ -211,20 +202,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
         {dict.train.from} → {dict.train.to}: {fmt(dep)} — {fmt(arr)}
       </p>
 
-      {after.map((a, i) => {
-        const globalIndex = trainPosition + i;
-        return (
-          <div key={a.title}>
-            {i > 0 && (
-              <p className="py-1 pl-4 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                · {dict.walk}
-              </p>
-            )}
-            <ActivityRow activity={a} />
-            {dropZone(globalIndex + 1)}
-          </div>
-        );
-      })}
+      {activityList(after, trainPosition)}
     </div>
   );
 }

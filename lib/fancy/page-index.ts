@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import type { IndexItem } from '@/components/fancy/SectionList';
 
 /**
  * The page's index, for the phone menu, which stays while pages change: the
@@ -9,6 +8,9 @@ import type { IndexItem } from '@/components/fancy/SectionList';
  * And the current section, the one in the middle of the view: written by
  * the column's index as you scroll, read by both, so they always agree.
  */
+/** A section of this page: `href` is its #id. */
+export type IndexItem = { href: string; title: string };
+
 export type PageIndex = { label: string; items: readonly IndexItem[] };
 
 const NONE: PageIndex = { label: '', items: [] };

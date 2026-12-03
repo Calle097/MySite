@@ -12,8 +12,9 @@ export function SectionHeader({
   as: Title = 'h2',
   className = '',
 }: {
-  /** Plain's number; the fancier version counts its sections in CSS. */
-  index: number;
+  /** Plain's number. The fancier version counts its sections in CSS, so a
+      section only it shows has none. */
+  index?: number;
   title: string;
   as?: 'h2' | 'span';
   className?: string;
@@ -24,7 +25,7 @@ export function SectionHeader({
       data-reveal="rule"
       className={`gutter label flex items-baseline justify-between border-b border-secondary-darker pb-3 text-muted-foreground ${className}`}
     >
-      <span>{twoDigits(index)}</span>
+      {index !== undefined && <span>{twoDigits(index)}</span>}
       <Title>{title}</Title>
     </div>
   );

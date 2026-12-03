@@ -42,18 +42,24 @@ function structuredData(lang: Lang) {
   };
 }
 
-/** The home page's sections in page order: the index lists them, and the
-    ids are the anchors. */
+/** The home page's sections, in page order: each id is its section's
+    anchor, and the column's index lists them all. */
 function sections(lang: Lang) {
   const dict = DICTS[lang];
-  return [
-    { id: 'work', title: dict.work.header },
-    { id: 'projects', title: dict.projects.header },
-    { id: 'playground', title: dict.playground.title },
-    { id: 'about', title: dict.about.title },
-    { id: 'contact', title: dict.contact.header },
-  ];
+  return {
+    work: { id: 'work', title: dict.work.header },
+    projects: { id: 'projects', title: dict.projects.header },
+    playground: { id: 'playground', title: dict.playground.title },
+    about: { id: 'about', title: dict.about.title },
+    contact: { id: 'contact', title: dict.contact.header },
+  };
 }
+
+/** A row of the work and the projects lists, and its title. Each list adds
+    its own columns from lg. */
+const ENTRY = 'gutter group row-hover grid gap-x-10 gap-y-2 border-b border-secondary-darker py-7 sm:py-8';
+const ENTRY_TITLE =
+  'text-xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 sm:text-2xl';
 
 /** The home page's part of the column: the title and the lines under it
     (plain shows them at the top of the page), then the index. */
@@ -114,7 +120,7 @@ export function HomeColumn({ lang }: { lang: Lang }) {
     </section>
   );
 
-  return <PageColumn lang={lang} hero={hero} sections={sections(lang)} />;
+  return <PageColumn lang={lang} hero={hero} sections={Object.values(sections(lang))} />;
 }
 
 /**
@@ -124,6 +130,7 @@ export function HomeColumn({ lang }: { lang: Lang }) {
  */
 export function HomePage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang];
+  const section = sections(lang);
 
   return (
     <>
@@ -132,8 +139,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(lang)) }}
       />
 
-      <section id="work" data-section data-part="work" className="mt-20 sm:mt-28">
-        <SectionHeader index={1} title={dict.work.header} />
+      <section id={section.work.id} data-section data-part="work" className="mt-20 sm:mt-28">
+        <SectionHeader index={1} title={section.work.title} />
         <ul>
           {dict.work.items.map((w, i) => (
             <li
@@ -141,15 +148,12 @@ export function HomePage({ lang }: { lang: Lang }) {
               data-entry
               data-reveal="rise"
               style={stagger(i)}
-              className="gutter group row-hover grid gap-x-10 gap-y-2 border-b py-7 sm:py-8 lg:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.3fr)] border-secondary-darker"
+              className={`${ENTRY} lg:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.3fr)]`}
             >
               <span data-part="when" className="label lg:pt-1.5 text-muted-foreground">
                 {w.where}
               </span>
-              <h3
-                data-part="title"
-                className="text-xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 sm:text-2xl"
-              >
+              <h3 data-part="title" className={ENTRY_TITLE}>
                 {w.title}
               </h3>
               <p data-part="text" className="max-w-[55ch] leading-relaxed lg:pt-0.5 text-muted-foreground">
@@ -165,8 +169,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </p>
       </section>
 
-      <section id="projects" data-section data-part="projects" className="mt-20 sm:mt-28">
-        <SectionHeader index={2} title={dict.projects.header} />
+      <section id={section.projects.id} data-section data-part="projects" className="mt-20 sm:mt-28">
+        <SectionHeader index={2} title={section.projects.title} />
         <ul>
           {dict.projects.items.map((project, i) => (
             <li
@@ -174,12 +178,9 @@ export function HomePage({ lang }: { lang: Lang }) {
               data-entry
               data-reveal="rise"
               style={stagger(i)}
-              className="gutter group row-hover grid gap-x-10 gap-y-2 border-b py-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] border-secondary-darker"
+              className={`${ENTRY} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]`}
             >
-              <h3
-                data-part="title"
-                className="text-xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 sm:text-2xl"
-              >
+              <h3 data-part="title" className={ENTRY_TITLE}>
                 {project.title}
               </h3>
               <div data-part="text" className="lg:pt-0.5">
@@ -198,8 +199,8 @@ export function HomePage({ lang }: { lang: Lang }) {
       {/* Fancier only: two ways on, each a whole entry that links (its arrow
           line is the link, stretched over the entry). The playground, with
           the spiral beside it; */}
-      <section id="playground" data-section data-part="playground" className="only-fancy">
-        <SectionHeader index={3} title={dict.playground.title} />
+      <section id={section.playground.id} data-section data-part="playground" className="only-fancy">
+        <SectionHeader title={section.playground.title} />
         <div data-entry data-part="teaser" data-reveal="rise">
           <span data-part="text">
             <span className="fc-teaser-text">{dict.playground.intro}</span>
@@ -214,8 +215,8 @@ export function HomePage({ lang }: { lang: Lang }) {
       </section>
 
       {/* and the About page: its opening, then the way to the rest. */}
-      <section id="about" data-section data-part="about" className="only-fancy">
-        <SectionHeader index={4} title={dict.about.title} />
+      <section id={section.about.id} data-section data-part="about" className="only-fancy">
+        <SectionHeader title={section.about.title} />
         <div data-entry data-reveal="rise">
           <p className="fc-lead">{dict.about.parts[0].text}</p>
           <SiteLink href={pageHref(lang, 'about')} className="fc-mono fc-teaser-link">
@@ -224,9 +225,9 @@ export function HomePage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="contact" data-section data-part="contact" className="mt-20 sm:mt-28">
+      <section id={section.contact.id} data-section data-part="contact" className="mt-20 sm:mt-28">
         {/* Third in plain, which has no playground or About section here. */}
-        <SectionHeader index={3} title={dict.contact.header} />
+        <SectionHeader index={3} title={section.contact.title} />
         <div data-part="email" data-reveal="rise" className="gutter pt-8 sm:pt-10">
           <a
             href={`mailto:${EMAIL}`}

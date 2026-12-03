@@ -26,7 +26,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
     <div data-part="about-text" className="gutter rise mt-8 max-w-[58ch] space-y-5 leading-relaxed text-muted-foreground">
       {DICTS[lang].about.parts.map((part, i) => (
         <section key={part.title} id={ids[i]} data-section>
-          <SectionHeader index={i + 1} title={part.title} className="only-fancy" />
+          <SectionHeader title={part.title} className="only-fancy" />
           <p data-reveal="rise" className="fc-lead">
             {part.text}
           </p>

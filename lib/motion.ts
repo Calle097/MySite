@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 
-/** The easing of the circles (version switch, phone menu). */
-export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+/** The site's easing (--ease-site in app/globals.css), for scripts: the
+    circles of the version switch and the phone menu, the drive-in demo. */
+export const EASE_CURVE = [0.22, 1, 0.36, 1] as const;
+/** The same curve for CSS and the Web Animations API; Framer Motion takes EASE_CURVE. */
+export const EASE = `cubic-bezier(${EASE_CURVE.join(', ')})`;
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -35,7 +35,11 @@
     --fc-font: var(--font-fancy), system-ui, sans-serif;
     --fc-mono: var(--font-plex-mono), ui-monospace, monospace;
     --fc-display-weight: 300;
-    --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --fc-ease: var(--ease-site);
+    /* The label's size and spacing (.fc-mono), also for the parts that keep
+       plain's label markup. */
+    --fc-label-size: 0.72rem;
+    --fc-label-track: 0.14em;
 
     /* Plain's colour tokens, retuned: every utility on shared markup
        (text-muted-foreground, border-secondary-darker…) follows. */
@@ -85,8 +89,8 @@
     /* The small uppercase label of the design. */
     .fc-mono {
       font-family: var(--fc-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: var(--fc-label-size);
+      letter-spacing: var(--fc-label-track);
       text-transform: uppercase;
       color: var(--fc-muted);
     }
@@ -105,6 +109,29 @@
       }
     }
 
+    /* Muted links that brighten when pointed at: the dashed lists below,
+       the header's pages and EN ▾, the version switch, the footer's and the
+       demos' links. Each part sets its colour and its current state. */
+    :is(
+        .fc-sections a,
+        .fc-langs a,
+        .fc-menu-pages a,
+        .fc-header-nav a,
+        .fc-header-more a,
+        .fc-lang-toggle,
+        .fc-version-option,
+        .fc-foot-links a,
+        [data-demo-links] a
+      ) {
+      transition: color 0.3s ease;
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--fc-fg);
+        }
+      }
+    }
+
     /* Links with a dash in front (the index, the languages, the phone
        menu's pages): the dash grows in for the current one; each list sets
        how long, and its own spacing. */
@@ -112,7 +139,6 @@
       display: flex;
       align-items: center;
       color: var(--fc-muted);
-      transition: color 0.3s ease;
 
       &::before {
         content: '';
@@ -124,12 +150,6 @@
 
       &[aria-current='true'],
       &[aria-current='page'] {
-        color: var(--fc-fg);
-      }
-    }
-
-    @media (hover: hover) {
-      :is(.fc-sections, .fc-langs, .fc-menu-pages) a:hover {
         color: var(--fc-fg);
       }
     }

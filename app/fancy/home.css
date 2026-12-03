@@ -4,8 +4,8 @@
     /* Home: the line after the work list. */
     [data-part='aside'] {
       padding: 1.25rem 0 0;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: var(--fc-label-size);
+      letter-spacing: var(--fc-label-track);
     }
 
     /* Home: the playground teaser, the spiral beside the text. */
@@ -79,9 +79,11 @@
           border-color 0.3s ease;
       }
 
-      > *:hover {
-        color: var(--fc-fg);
-        border-color: var(--fc-accent);
+      @media (hover: hover) {
+        > *:hover {
+          color: var(--fc-fg);
+          border-color: var(--fc-accent);
+        }
       }
     }
   }
