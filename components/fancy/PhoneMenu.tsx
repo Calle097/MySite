@@ -66,7 +66,12 @@ export function PhoneMenu({
     el.style.setProperty('--oy', `${y}px`);
     if (reducedMotion()) return null;
     const frames = circleFrames(x, y);
-    return el.animate({ clipPath: opening ? frames : [...frames].reverse() }, { duration: 650, easing: EASE });
+    return el.animate(
+      { clipPath: opening ? frames : [...frames].reverse() },
+      // Closing holds its last frame (nothing) until the menu is hidden;
+      // otherwise the whole menu shows again for one frame in between.
+      { duration: 650, easing: EASE, fill: opening ? 'auto' : 'forwards' },
+    );
   };
 
   // The page under the open menu: overflow locked on <html> (the
@@ -113,10 +118,12 @@ export function PhoneMenu({
     else done();
   };
 
-  // Opening: once the menu is in the page, grow the circle, start the
-  // items' entrance, and bring the current section into view.
+  // Opening: once the menu is in the page, drop the last closing's held
+  // frame, grow the circle, start the items' entrance, and bring the current
+  // section into view.
   useEffect(() => {
     if (!open) return;
+    menu.current?.getAnimations().forEach((a) => a.cancel());
     circle(true);
     closeButton.current?.focus({ preventScroll: true });
     const list = sectionList.current?.querySelector('ol');
