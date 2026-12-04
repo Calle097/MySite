@@ -51,8 +51,8 @@ export const en: Dict = {
     title: 'Playground',
     intro:
       "Simple things I built and wanted to show, just because. Some shipped, some didn't.",
-    openLabel: 'Open ↗',
-    sourceLabel: 'Source ↗',
+    openLabel: 'Open',
+    sourceLabel: 'Source',
     loading: 'loading',
     open: 'Open the playground',
     summary: `${DEMO_COUNT} demos, all live`,
@@ -246,6 +246,7 @@ export const en: Dict = {
     onThisPage: 'On this page',
     index: 'Index',
     language: 'Language',
+    newTab: 'opens in a new tab',
   },
   mode: {
     plainNote: 'This is the plain version.',

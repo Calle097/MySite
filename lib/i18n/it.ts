@@ -51,8 +51,8 @@ export const it: Dict = {
     title: 'Playground',
     intro:
       'Cose semplici che ho costruito e che volevo mostrare, così, perché mi andava. Alcune sono finite in produzione, altre no.',
-    openLabel: 'Apri ↗',
-    sourceLabel: 'Codice ↗',
+    openLabel: 'Apri',
+    sourceLabel: 'Codice',
     loading: 'caricamento',
     open: 'Apri il playground',
     summary: `${DEMO_COUNT} demo, tutte interattive`,
@@ -246,6 +246,7 @@ export const it: Dict = {
     onThisPage: 'In questa pagina',
     index: 'Indice',
     language: 'Lingua',
+    newTab: 'si apre in una nuova scheda',
   },
   mode: {
     plainNote: 'Questa è la versione semplice.',

@@ -24,7 +24,7 @@ const REPO = `${SOURCE_URL}/blob/main`;
 interface Demo {
   /** Frame height in the playground — scroll-driven demos need the room. */
   height: string;
-  /** File the "Source ↗" link opens. */
+  /** File the "Source" link opens. */
   source: string;
   /** What it is built with, shown under the demo in the fancier version. */
   tech: string;

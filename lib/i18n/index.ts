@@ -156,6 +156,8 @@ export interface Dict {
     onThisPage: string;
     index: string;
     language: string;
+    /** Said to screen readers after a link that opens in a new tab (the CV). */
+    newTab: string;
   };
   /** The two versions: plain, and the fancier one (called "fancy" in the code). */
   mode: {

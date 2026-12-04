@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { DICTS, LANGUAGES, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
 import { elsewhere } from '@/lib/site';
+import { NewTabMark } from '../NewTabMark';
+import { SiteLink, opensNewTab } from '../SiteLink';
 import { FancyHeader } from './FancyHeader';
 import { PhoneMenu } from './PhoneMenu';
 import type { ChromeLabels } from './types';
@@ -31,6 +33,7 @@ export function PageFrame({ lang, column, children }: { lang: Lang; column: Reac
     version: dict.mode.version,
     plain: dict.mode.plain,
     fancier: dict.mode.fancier,
+    newTab: dict.nav.newTab,
   };
 
   return (
@@ -51,9 +54,10 @@ export function PageFrame({ lang, column, children }: { lang: Lang; column: Reac
           <span className="fc-mono">{dict.footer.location}</span>
           <nav className="fc-foot-links" aria-label={dict.footer.elsewhere}>
             {elsewhere(dict).map(({ href, label }) => (
-              <a key={href} href={href}>
+              <SiteLink key={href} href={href}>
                 {label}
-              </a>
+                {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
+              </SiteLink>
             ))}
           </nav>
         </footer>

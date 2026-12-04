@@ -1,6 +1,7 @@
 import { DICTS, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
 import { SiteLink } from '@/components/SiteLink';
+import { NewTabMark } from '@/components/NewTabMark';
 import { SkipLink } from '@/components/SkipLink';
 import { LiquidBackground } from '@/components/fancy/LiquidBackground';
 import { PageColumn } from '@/components/fancy/PageColumn';
@@ -19,7 +20,12 @@ export function NotFoundPage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang];
   const destinations = PAGES.map((page) => ({
     href: pageHref(lang, page),
-    name: `${dict.nav[page]}${isFile(page) ? ' ↓' : ''}`,
+    name: (
+      <>
+        {dict.nav[page]}
+        {isFile(page) && <NewTabMark label={dict.nav.newTab} />}
+      </>
+    ),
     hint: dict.notFound.hints[page],
   }));
 

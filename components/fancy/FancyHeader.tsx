@@ -6,6 +6,7 @@ import type { Lang } from '@/lib/i18n';
 import { NAME } from '@/lib/site';
 import { MODE_EVENT } from '@/lib/mode';
 import { stagger } from '@/lib/motion';
+import { NewTabMark } from '../NewTabMark';
 import { SiteLink } from '../SiteLink';
 import { LanguageList, LanguageToggle } from './LanguageList';
 import { NavLink } from './NavLink';
@@ -93,6 +94,7 @@ export function FancyHeader({
     links.map((l, i) => (
       <NavLink key={l.href} href={l.href} style={staggered ? stagger(i) : undefined} onClick={closeBoth}>
         {l.label}
+        {l.file && <NewTabMark label={labels.newTab} />}
       </NavLink>
     ));
 

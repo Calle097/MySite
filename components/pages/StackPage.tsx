@@ -1,6 +1,8 @@
 import { DICTS, type Lang } from '@/lib/i18n';
 import { sectionId } from '@/lib/format';
 import { SOURCE_URL } from '@/lib/site';
+import { NewTabMark } from '@/components/NewTabMark';
+import { SiteLink } from '@/components/SiteLink';
 import { PageHero } from '@/components/PageHero';
 import { SectionHeader } from '@/components/SectionHeader';
 import { PageColumn } from '@/components/fancy/PageColumn';
@@ -19,9 +21,10 @@ export function StackColumn({ lang }: { lang: Lang }) {
       blurb={
         <>
           {dict.stack.sourcePre}{' '}
-          <a href={SOURCE_URL} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
+          <SiteLink href={SOURCE_URL} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
             {dict.stack.sourceLabel}
-          </a>
+            <NewTabMark label={dict.nav.newTab} />
+          </SiteLink>
           .
         </>
       }

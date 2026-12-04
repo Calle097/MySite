@@ -1,6 +1,7 @@
 import { DICTS, type Lang } from '@/lib/i18n';
 import { DEMOS, DEMO_SLUGS } from '@/lib/demos';
 import { demoHref } from '@/lib/pages';
+import { NewTabMark } from '@/components/NewTabMark';
 import { PageHero } from '@/components/PageHero';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SiteLink } from '@/components/SiteLink';
@@ -48,12 +49,18 @@ export function PlaygroundPage({ lang }: { lang: Lang }) {
                   {tech}
                 </span>
                 <p data-demo-links className="label fc-mono mt-6 flex gap-6 text-muted-foreground">
-                  <SiteLink href={src} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
+                  <SiteLink
+                    href={src}
+                    target="_blank"
+                    className="underline underline-offset-4 transition-colors hover:text-brand-accent"
+                  >
                     {dict.playground.openLabel}
+                    <NewTabMark label={dict.nav.newTab} />
                   </SiteLink>
-                  <a href={source} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
+                  <SiteLink href={source} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
                     {dict.playground.sourceLabel}
-                  </a>
+                    <NewTabMark label={dict.nav.newTab} />
+                  </SiteLink>
                 </p>
               </div>
 

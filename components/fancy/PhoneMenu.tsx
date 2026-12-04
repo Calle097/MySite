@@ -7,6 +7,7 @@ import { useCurrentSection, usePageIndex } from '@/lib/fancy/page-index';
 import { MODE_EVENT } from '@/lib/mode';
 import { EASE, circleFrames, reducedMotion, stagger } from '@/lib/motion';
 import { NAME } from '@/lib/site';
+import { NewTabMark } from '../NewTabMark';
 import { SiteLink } from '../SiteLink';
 import { LanguageList, LanguageToggle } from './LanguageList';
 import { NavLink, isCurrentPage } from './NavLink';
@@ -174,7 +175,8 @@ export function PhoneMenu({
   // Going away must not leave the page held.
   useEffect(() => () => holdPage(false), []);
 
-  // A link to this page changes nothing, so it closes the menu itself.
+  // A link to this page changes nothing, so it closes the menu itself; so
+  // does the CV, which opens in a new tab and leaves this page as it is.
   const closeIfHere = (href: string) => (isCurrentPage(pathname, href) ? closeMenu : undefined);
 
   const goToSection = (i: number, e: MouseEvent<HTMLAnchorElement>) => {
@@ -229,13 +231,13 @@ export function PhoneMenu({
                 <span className="fc-mask">
                   <span style={stagger(i)}>
                     {page.label}
-                    {page.file && ' ↓'}
+                    {page.file && <NewTabMark label={labels.newTab} />}
                   </span>
                 </span>
               );
               return (
                 <li key={page.href}>
-                  <NavLink href={page.href} onClick={closeIfHere(page.href)}>
+                  <NavLink href={page.href} onClick={page.file ? closeMenu : closeIfHere(page.href)}>
                     {text}
                   </NavLink>
                 </li>

@@ -2,11 +2,12 @@ import { DICTS, type Lang } from '@/lib/i18n';
 import { PAGES, isFile, pageHref } from '@/lib/pages';
 import { NAME, elsewhere } from '@/lib/site';
 import { LangSwitcher } from './LangSwitcher';
+import { NewTabMark } from './NewTabMark';
 import { MobileMenu } from './MobileMenu';
 import { PlainVersionSwitch } from './PlainVersionSwitch';
 import { RevealObserver } from './RevealObserver';
 import { ScrollToTop } from './ScrollToTop';
-import { SiteLink } from './SiteLink';
+import { SiteLink, opensNewTab } from './SiteLink';
 import { SkipLink } from './SkipLink';
 import { LiquidBackground } from './fancy/LiquidBackground';
 import { PageFrame } from './fancy/PageFrame';
@@ -31,7 +32,8 @@ export function SiteChrome({
   // Plain labels its pages as paths. The name is the way home.
   const pageLinks = PAGES.filter((page) => page !== 'home').map((page) => (
     <SiteLink key={page} href={pageHref(lang, page)} className="transition-colors hover:text-brand-accent">
-      {`/${page}${isFile(page) ? ' ↓' : ''}`}
+      /{page}
+      {isFile(page) && <NewTabMark label={dict.nav.newTab} />}
     </SiteLink>
   ));
   const settings = (
@@ -74,9 +76,10 @@ export function SiteChrome({
         <span>{dict.footer.location}</span>
         <span className="flex gap-6">
           {elsewhere(dict).map(({ href, label }) => (
-            <a key={href} href={href} className="transition-colors hover:text-brand-accent">
+            <SiteLink key={href} href={href} className="transition-colors hover:text-brand-accent">
               {label}
-            </a>
+              {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
+            </SiteLink>
           ))}
         </span>
       </footer>

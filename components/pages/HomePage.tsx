@@ -6,6 +6,7 @@ import { twoDigits } from '@/lib/format';
 import { CV_PATH, EMAIL, GITHUB_URL, NAME, SITE_URL } from '@/lib/site';
 import { CopyEmail } from '@/components/CopyEmail';
 import { ModeSwitch } from '@/components/ModeSwitch';
+import { NewTabMark } from '@/components/NewTabMark';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SiteLink } from '@/components/SiteLink';
 import { SpiralDots } from '@/components/demos/SpiralDots';
@@ -164,7 +165,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </ul>
         <p data-part="aside" data-reveal="rise" className="gutter pt-5 label text-muted-foreground">
           <SiteLink href={CV_PATH} className="transition-colors hover:text-brand-accent">
-            {dict.work.fullHistory} <span className="underline underline-offset-4">{dict.work.cvLabel}</span> ↓
+            {dict.work.fullHistory} <span className="underline underline-offset-4">{dict.work.cvLabel}</span>
+            <NewTabMark label={dict.nav.newTab} />
           </SiteLink>
         </p>
       </section>
@@ -244,8 +246,14 @@ export function HomePage({ lang }: { lang: Lang }) {
           <span className="fc-actions fc-mono only-fancy">
             <CopyEmail email={EMAIL} copy={dict.contact.copy} copied={dict.contact.copied} />
             <a href={`mailto:${EMAIL}`}>{dict.contact.write}</a>
-            <a href={GITHUB_URL}>{dict.footer.github} ↗</a>
-            <SiteLink href={CV_PATH}>{dict.nav.cv} ↓</SiteLink>
+            <SiteLink href={GITHUB_URL}>
+              {dict.footer.github}
+              <NewTabMark label={dict.nav.newTab} />
+            </SiteLink>
+            <SiteLink href={CV_PATH}>
+              {dict.nav.cv}
+              <NewTabMark label={dict.nav.newTab} />
+            </SiteLink>
           </span>
         </div>
       </section>
