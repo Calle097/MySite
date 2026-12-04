@@ -43,6 +43,9 @@ export function PhoneMenu({
   const closing = useRef(false);
   const held = useRef<HTMLElement[]>([]);
   const [open, setOpen] = useState(false);
+  // Counts openings: each one runs the opening below, even a reopening
+  // while the menu is still closing (and so still open).
+  const [openings, setOpenings] = useState(0);
   const [shown, setShown] = useState(false);
   const [langsOpen, setLangsOpen] = useState(false);
   const pathname = usePathname() ?? '/';
@@ -90,9 +93,12 @@ export function PhoneMenu({
   };
 
   const openMenu = (button: HTMLButtonElement) => {
+    // Reopened before the circle shut: that close is dropped (see done).
+    closing.current = false;
     opener.current = button;
     holdPage(true);
     setOpen(true);
+    setOpenings((n) => n + 1);
   };
 
   const closeMenu = () => {
@@ -103,6 +109,7 @@ export function PhoneMenu({
     holdPage(false);
     setShown(false);
     const done = () => {
+      if (!closing.current) return;
       closing.current = false;
       setOpen(false);
       setLangsOpen(false);
@@ -113,11 +120,11 @@ export function PhoneMenu({
     else done();
   };
 
-  // Opening: once the menu is in the page, drop the last closing's held
-  // frame, grow the circle, start the items' entrance, and bring the current
-  // section into view.
+  // Opening: once the menu is in the page, drop the last closing's circle
+  // (still running, or holding its last frame), grow the circle, start the
+  // items' entrance, and bring the current section into view.
   useEffect(() => {
-    if (!open) return;
+    if (!openings) return;
     menu.current?.getAnimations().forEach((a) => a.cancel());
     circle(true);
     closeButton.current?.focus({ preventScroll: true });
@@ -128,7 +135,7 @@ export function PhoneMenu({
     }
     const frame = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [openings]);
 
   useEffect(() => {
     if (!open) return;
