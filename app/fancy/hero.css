@@ -37,8 +37,10 @@
         transition: text-decoration-color 0.3s ease;
       }
 
-      a:hover {
-        text-decoration-color: var(--fc-fg);
+      @media (hover: hover) {
+        a:hover {
+          text-decoration-color: var(--fc-fg);
+        }
       }
     }
 

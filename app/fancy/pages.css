@@ -61,7 +61,6 @@
       font-size: clamp(1.6rem, 2.4vw, 2.2rem);
       font-weight: var(--fc-display-weight);
       letter-spacing: -0.02em;
-      transition: transform 0.6s var(--fc-ease);
     }
 
     .fc-where-hint {
@@ -72,6 +71,13 @@
       .fc-where a:hover .fc-where-name {
         transform: translateX(0.4rem);
       }
+    }
+  }
+
+  /* Motion (not for those who asked for less): a 404 name steps aside. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mode='fancy'] .fc-where-name {
+      transition: transform 0.6s var(--fc-ease);
     }
   }
 }

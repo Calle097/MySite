@@ -145,13 +145,19 @@
         width: 0;
         height: 1px;
         background: var(--fc-accent);
-        transition: width 0.6s var(--fc-ease);
       }
 
       &[aria-current='true'],
       &[aria-current='page'] {
         color: var(--fc-fg);
       }
+    }
+  }
+
+  /* Motion (not for those who asked for less): the dash grows in. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mode='fancy'] :is(.fc-sections, .fc-langs, .fc-menu-pages) a::before {
+      transition: width 0.6s var(--fc-ease);
     }
   }
 }

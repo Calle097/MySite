@@ -145,8 +145,9 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     } catch {
       return null;
     }
+    // The @ is gone (deleted): no query either, so the palette closes.
     const raw = qr.toString().replaceAll(ZWSP, '');
-    return raw.startsWith('@') ? raw.slice(1) : raw;
+    return raw.startsWith('@') ? raw.slice(1) : null;
   };
 
   const insertChip = (dest: Destination) => {
@@ -294,6 +295,14 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     }
   };
 
+  // Leaving the editor (Tab, Shift+Tab) closes the palette. Its options take
+  // the press without the focus, so a pick never blurs; switching to another
+  // window (the document loses focus) keeps it, for when you come back.
+  const onBlur = (e: React.FocusEvent) => {
+    saveRange();
+    if (open && document.hasFocus() && !shellRef.current?.contains(e.relatedTarget as Node | null)) closePalette();
+  };
+
   const onInput = () => {
     sync();
     if (open) {
@@ -409,7 +418,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
           onClick={onClick}
           onPaste={onPaste}
           onKeyUp={saveRange}
-          onBlur={saveRange}
+          onBlur={onBlur}
         />
 
         {open && anchor && (

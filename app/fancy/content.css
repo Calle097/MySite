@@ -63,7 +63,6 @@
       &::after {
         background: var(--fc-accent);
         transform: scaleX(0);
-        transition: transform 0.7s var(--fc-ease);
       }
 
       [data-part='when'] {
@@ -80,7 +79,6 @@
         font-weight: 500;
         line-height: 1.2;
         letter-spacing: -0.02em;
-        transition: transform 0.6s var(--fc-ease);
       }
 
       [data-part='text'] {
@@ -139,6 +137,20 @@
       font-weight: var(--fc-display-weight);
       line-height: 1.4;
       letter-spacing: -0.015em;
+    }
+  }
+
+  /* Motion (not for those who asked for less): on hover an entry's line
+     draws in and its title steps aside. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mode='fancy'] [data-entry] {
+      &::after {
+        transition: transform 0.7s var(--fc-ease);
+      }
+
+      [data-part='title'] {
+        transition: transform 0.6s var(--fc-ease);
+      }
     }
   }
 }

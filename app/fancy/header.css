@@ -124,7 +124,6 @@
 
     .fc-caret {
       display: inline-block;
-      transition: transform 0.5s var(--fc-ease);
     }
 
     .fc-lang-toggle[aria-expanded='true'] .fc-caret {
@@ -207,6 +206,10 @@
      sideways and the pages slide in after it; EN opens its list downward. */
   @media (prefers-reduced-motion: no-preference) {
     [data-mode='fancy'] {
+      .fc-caret {
+        transition: transform 0.5s var(--fc-ease);
+      }
+
       .fc-header {
         transition: border-color 0.25s ease 0.45s;
 

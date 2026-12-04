@@ -38,7 +38,6 @@
     .fc-roll-inner {
       display: block;
       transform: translateY(calc(var(--n, 0) * -1em));
-      transition: transform 0.9s var(--fc-ease);
 
       span {
         display: block;
@@ -128,7 +127,6 @@
         background: color-mix(in srgb, var(--fc-fg) 40%, transparent);
         transform: scaleX(0);
         transform-origin: left;
-        transition: transform 0.6s var(--fc-ease);
       }
 
       &[aria-current='true'] {
@@ -149,6 +147,20 @@
 
     .fc-version-separator {
       color: var(--fc-line);
+    }
+  }
+
+  /* Motion (not for those who asked for less): the counter rolls to the
+     current section; the version's line draws in. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mode='fancy'] {
+      .fc-roll-inner {
+        transition: transform 0.9s var(--fc-ease);
+      }
+
+      .fc-version-option::after {
+        transition: transform 0.6s var(--fc-ease);
+      }
     }
   }
 }

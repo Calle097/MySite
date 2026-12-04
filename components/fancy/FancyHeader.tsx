@@ -49,6 +49,13 @@ export function FancyHeader({
 
   useEffect(closeBoth, [pathname]);
 
+  // The list's links turn inert as it closes: a focused one would drop the
+  // focus to the page, so it goes back to EN first.
+  const closeLangs = () => {
+    langButton.current?.focus();
+    setLangsOpen(false);
+  };
+
   // What the CSS needs to grow the header out of its column: the window's
   // width, and how far the column's edge is from the window's.
   const measure = () => {
@@ -71,8 +78,7 @@ export function FancyHeader({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (langsOpen) {
-        setLangsOpen(false);
-        langButton.current?.focus();
+        closeLangs();
       } else {
         setExtended(false);
         menuButton.current?.focus();
@@ -136,7 +142,7 @@ export function FancyHeader({
         {pageLinks(true)}
       </nav>
       <nav id="fc-header-langs" ref={langList} className="fc-header-langs" aria-label={labels.language} inert={!langsOpen}>
-        <LanguageList lang={lang} onPick={() => setLangsOpen(false)} />
+        <LanguageList lang={lang} onPick={closeLangs} />
       </nav>
     </header>
   );

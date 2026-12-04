@@ -199,9 +199,10 @@ export function startLiquidLight(canvas: HTMLCanvasElement): () => void {
   // Runs while the page is visible and motion is welcome; otherwise the
   // last frame stays. While the phone menu covers the whole screen
   // (fc-menu-open on <html>) there is nothing to see, so frames skip the
-  // drawing.
+  // drawing; not the single still frame of reduced motion, which nothing
+  // would draw again once the menu closes (a resize clears the canvas).
   const loop = (now: number) => {
-    if (!document.documentElement.classList.contains('fc-menu-open')) draw(now);
+    if (still() || !document.documentElement.classList.contains('fc-menu-open')) draw(now);
     frame = !still() && !document.hidden ? requestAnimationFrame(loop) : 0;
   };
   const restart = () => {

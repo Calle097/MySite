@@ -27,16 +27,16 @@ export function ScrollToTop() {
   }, []);
 
   useLayoutEffect(() => {
+    // Read once, whatever this change is: a Back that only changed the
+    // #hash leaves its note behind, and it must not pass for this one.
+    const traversed = traversedTo.current === location.pathname;
+    traversedTo.current = null;
     // The first page is the browser's: it restores or jumps to a #hash.
     if (!arrived.current) {
       arrived.current = true;
       return;
     }
-    if (traversedTo.current === location.pathname) {
-      traversedTo.current = null;
-      return;
-    }
-    if (!location.hash) scrollTo({ top: 0, behavior: 'instant' });
+    if (!traversed && !location.hash) scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   return null;

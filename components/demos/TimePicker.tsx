@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { twoDigits } from '@/lib/format';
 import { COLUMN_HEADER_HEIGHT, ITEM_HEIGHT, TimePickerColumn, VISIBLE_ITEMS } from './TimePickerColumn';
@@ -43,6 +43,8 @@ const COLUMNS_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS + COLUMN_HEADER_HEIGHT;
     estimating would let it overlap the trigger, which is not. */
 const FOOTER_HEIGHT = 40;
 const POPOVER_HEIGHT = COLUMNS_HEIGHT + FOOTER_HEIGHT;
+/** Where the columns start when there is no value yet. */
+const NO_VALUE = { h: 12, m: 0 };
 /** Least space kept between the popover and the window's edge. */
 const VIEWPORT_MARGIN = 8;
 /** Space between the trigger and the popover. */
@@ -74,17 +76,23 @@ export function TimePicker({
   const popoverRef = useRef<HTMLDivElement>(null);
   const position = usePopoverPosition(open, triggerRef);
 
-  const [localHour, setLocalHour] = useState(() => parseHHmm(value)?.h ?? 12);
-  const [localMinute, setLocalMinute] = useState(() => parseHHmm(value)?.m ?? 0);
+  const [localHour, setLocalHour] = useState(() => (parseHHmm(value) ?? NO_VALUE).h);
+  const [localMinute, setLocalMinute] = useState(() => (parseHHmm(value) ?? NO_VALUE).m);
 
-  // Re-sync staged state when opening or when the value changes externally
-  useEffect(() => {
-    const p = parseHHmm(value);
-    if (p) {
-      setLocalHour(p.h);
-      setLocalMinute(p.m);
-    }
-  }, [value, open]);
+  // The staged hour and minute start from the value (or noon, without one):
+  // on every opening, so a pick left without OK is dropped before the
+  // columns show, and whenever the value changes from outside.
+  const stageValue = useCallback(() => {
+    const { h, m } = parseHHmm(value) ?? NO_VALUE;
+    setLocalHour(h);
+    setLocalMinute(m);
+  }, [value]);
+  useEffect(stageValue, [stageValue]);
+
+  const openPicker = () => {
+    stageValue();
+    setOpen(true);
+  };
 
   const close = useCallback(() => {
     setOpen(false);
@@ -94,6 +102,18 @@ export function TimePicker({
   }, []);
 
   useDismiss(open, close, triggerRef, popoverRef);
+
+  // A dialog: Tab and Shift+Tab go round its own stops (the two columns,
+  // "now", OK) instead of leaving it open behind the focus.
+  const keepTabInside = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !popoverRef.current) return;
+    const stops = [...popoverRef.current.querySelectorAll<HTMLElement>('[tabindex="0"], button:not([tabindex="-1"]):not(:disabled)')];
+    if (stops.length === 0) return;
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    const next = e.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 ? 0 : at + 1;
+    e.preventDefault();
+    stops[next].focus();
+  };
 
   // Focus the popover once per opening, so Tab moves into the columns.
   // Latched: `position` changes on every scroll and resize, and must not
@@ -146,7 +166,7 @@ export function TimePicker({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={`${labels.hours} / ${labels.minutes}${value ? `: ${value}` : ''}`}
-          onClick={() => setOpen((p) => !p)}
+          onClick={() => (open ? close() : openPicker())}
           className="field-surface w-full border py-2 pl-3 pr-9 text-left text-sm transition-colors"
           style={{ color: value ? 'var(--color-foreground)' : 'var(--color-muted-foreground)' }}
         >
@@ -173,8 +193,10 @@ export function TimePicker({
           <div
             ref={popoverRef}
             role="dialog"
+            aria-modal="true"
             tabIndex={-1}
             aria-label={`${labels.hours} / ${labels.minutes}`}
+            onKeyDown={keepTabInside}
             className="fixed z-50 flex flex-col border shadow-2xl border-secondary-darker bg-background"
             style={{
               top: position.top,
@@ -226,11 +248,12 @@ export function TimePicker({
 }
 
 /** Where the fixed popover goes while it is open: centred under the trigger
-    and kept on screen, following scrolls and resizes. Null until measured. */
+    and kept on screen, following scrolls and resizes. Null until measured;
+    measured before paint, so a reopening never shows it where it was. */
 function usePopoverPosition(open: boolean, triggerRef: React.RefObject<HTMLElement | null>) {
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const update = () => {
       const rect = triggerRef.current?.getBoundingClientRect();
@@ -260,7 +283,8 @@ function usePopoverPosition(open: boolean, triggerRef: React.RefObject<HTMLEleme
   return position;
 }
 
-/** Closes the popover on a press outside it and on Escape. */
+/** Closes the popover on a press outside it and on Escape. A pointer event,
+    not mousedown: iOS sends no mouse events for taps on plain page areas. */
 function useDismiss(
   open: boolean,
   close: () => void,
@@ -269,16 +293,16 @@ function useDismiss(
 ) {
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!popoverRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) {
         close();
       }
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    document.addEventListener('mousedown', onDown);
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [open, close, triggerRef, popoverRef]);

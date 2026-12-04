@@ -40,6 +40,8 @@ export function PhoneMenu({
   const menu = useRef<HTMLDivElement>(null);
   const sectionList = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const langButton = useRef<HTMLButtonElement>(null);
+  const langList = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const closing = useRef(false);
   const held = useRef<HTMLElement[]>([]);
@@ -142,7 +144,7 @@ export function PhoneMenu({
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (langsOpen) setLangsOpen(false);
+      if (langsOpen) closeLangs();
       else closeMenu();
     };
     // The bar gone (wide enough for the column's header): so is its menu.
@@ -174,6 +176,17 @@ export function PhoneMenu({
 
   // Going away must not leave the page held.
   useEffect(() => () => holdPage(false), []);
+
+  // The languages come before EN ▾ in the menu, so opening them takes the
+  // focus there (to the current one), and closing them gives it back to EN:
+  // a focused link that turns inert would drop the focus to the page.
+  useEffect(() => {
+    if (langsOpen) langList.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+  }, [langsOpen]);
+  const closeLangs = () => {
+    langButton.current?.focus({ preventScroll: true });
+    setLangsOpen(false);
+  };
 
   // A link to this page changes nothing, so it closes the menu itself; so
   // does the CV, which opens in a new tab and leaves this page as it is.
@@ -254,15 +267,22 @@ export function PhoneMenu({
               <SectionList items={index.items} current={current} onGo={goToSection} />
             </nav>
           )}
-          <nav id="fc-menu-langs" className="fc-menu-group fc-menu-langs" aria-label={labels.language} inert={!langsOpen}>
+          <nav
+            ref={langList}
+            id="fc-menu-langs"
+            className="fc-menu-group fc-menu-langs"
+            aria-label={labels.language}
+            inert={!langsOpen}
+          >
             <span className="fc-mono">{labels.language}</span>
-            <LanguageList lang={lang} onPick={() => setLangsOpen(false)} />
+            <LanguageList lang={lang} onPick={closeLangs} />
           </nav>
         </div>
 
         {/* Enters a beat after the last page. */}
         <div className="fc-menu-foot" style={stagger(pages.length + 1)}>
           <LanguageToggle
+            ref={langButton}
             lang={lang}
             controls="fc-menu-langs"
             open={langsOpen}
