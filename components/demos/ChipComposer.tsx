@@ -415,7 +415,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
           // matching. The readout below uses the same emptiness.
           data-placeholder={strings.empty}
           data-empty={segments.length === 0 || undefined}
-          className="composer-editor field-surface min-h-24 w-full border p-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+          className="composer-editor field-surface min-h-24 w-full whitespace-pre-wrap border p-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
           onKeyDown={onKeyDown}
           onInput={onInput}
           onMouseDown={onMouseDown}

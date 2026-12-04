@@ -1,10 +1,12 @@
 /* The fancier version: a still column on the left (header, title, index,
    version switch), the content on the right, over a slow light.
 
-   It restyles plain's markup. Every rule is scoped to [data-mode='fancy']
-   (lib/mode.ts) and sits in the `fancy` layer, declared in app/globals.css
-   after Tailwind's layers (so it beats plain styles and utilities by layer
-   order) and before `visibility` (so only-plain / only-fancy still win).
+   It restyles plain's markup. Every rule sits in the `fancy` layer, declared
+   in app/globals.css after Tailwind's layers (so it beats plain styles and
+   utilities by layer order) and before `visibility` (so only-plain /
+   only-fancy still win). Every rule is scoped to [data-mode='fancy']
+   (lib/mode.ts), but for the switch's view-transition rules (base.css),
+   which run while the mode flips.
 
    One file per part, in cascade order: within the layer later files win
    ties, so keep the order. A part's own motion (anything that moves, grows

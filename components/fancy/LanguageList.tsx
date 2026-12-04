@@ -41,7 +41,9 @@ export function LanguageList({ lang, onPick }: { lang: Lang; onPick: () => void 
   );
 }
 
-/** "EN ▾": opens and closes a LanguageList (the header's, or the phone menu's). */
+/** "EN ▾": opens and closes a LanguageList (the header's, or the phone
+    menu's). As its list closes, the focus comes back here first: a focused
+    language link that turns inert would drop the focus to the page. */
 export function LanguageToggle({
   lang,
   controls,

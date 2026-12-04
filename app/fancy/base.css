@@ -63,12 +63,6 @@
   [data-mode='fancy'] {
     background: var(--fc-bg);
 
-    /* An index link glides to its section instead of jumping there, on
-       every page; not for those who asked for less motion. */
-    @media (prefers-reduced-motion: no-preference) {
-      scroll-behavior: smooth;
-    }
-
     body {
       background: none;
       color: var(--fc-fg);
@@ -161,10 +155,15 @@
     }
   }
 
-  /* Motion (not for those who asked for less): the dash grows in. */
+  /* Motion (not for those who asked for less): an index link glides to its
+     section instead of jumping there, on every page; the dash grows in. */
   @media (prefers-reduced-motion: no-preference) {
-    [data-mode='fancy'] :is(.fc-sections, .fc-langs, .fc-menu-pages) a::before {
-      transition: width 0.6s var(--fc-ease);
+    [data-mode='fancy'] {
+      scroll-behavior: smooth;
+
+      :is(.fc-sections, .fc-langs, .fc-menu-pages) a::before {
+        transition: width 0.6s var(--fc-ease);
+      }
     }
   }
 }

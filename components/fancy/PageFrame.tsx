@@ -13,7 +13,8 @@ import { VersionSwitch } from './VersionSwitch';
  * them the split.
  *
  * The layout draws it (components/SiteChrome.tsx), so the column's header,
- * the version switch and the phone menu stay while pages change. `column` is
+ * the version switch and the phone menu stay while pages change; the 404
+ * draws its own (components/pages/NotFoundPage.tsx). `column` is
  * the page's own part of the column, from its @column route
  * (components/fancy/PageColumn.tsx).
  */

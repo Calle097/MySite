@@ -101,9 +101,10 @@ type-check` tells you which. No new CSS is needed for either look.
 
 1. Page component in `components/pages/`, and its column part (a
    `<PageColumn>` with its title and sections) beside it
-2. Route files in both trees, as for the others: the page (its metadata is
-   `pageMetadata(lang, page)`, `lib/metadata.ts`) and its column under
-   `@column/`
+2. Route files in both trees, as for the others: the page (its
+   `generateMetadata` returns `pageMetadata(lang, page, parent)`,
+   `lib/metadata.ts`, which keeps the layout's OpenGraph image) and its column
+   under `@column/`
 3. Add it to `PAGES` in `lib/pages.ts`: every menu, the 404's list and the
    sitemap follow
 4. Add `nav.<page>`, `pageDescriptions.<page>` and `notFound.hints.<page>` to

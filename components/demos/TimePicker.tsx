@@ -112,7 +112,8 @@ export function TimePicker({
     if (e.key !== 'Tab' || !popoverRef.current) return;
     const stops = [...popoverRef.current.querySelectorAll<HTMLElement>('[tabindex="0"], button:not([tabindex="-1"]):not(:disabled)')];
     if (stops.length === 0) return;
-    const at = stops.indexOf(document.activeElement as HTMLElement);
+    // An option clicked with the mouse holds the focus: it counts as its column.
+    const at = stops.findIndex((stop) => stop.contains(document.activeElement));
     const next = e.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 ? 0 : at + 1;
     e.preventDefault();
     stops[next].focus();

@@ -49,8 +49,7 @@ export function FancyHeader({
 
   useEffect(closeBoth, [pathname]);
 
-  // The list's links turn inert as it closes: a focused one would drop the
-  // focus to the page, so it goes back to EN first.
+  // The focus goes back to EN first (see LanguageToggle).
   const closeLangs = () => {
     langButton.current?.focus({ preventScroll: true });
     setLangsOpen(false);

@@ -145,8 +145,8 @@ export function PhoneMenu({
   }, [openings]);
 
   // The languages come before EN ▾ in the menu, so opening them takes the
-  // focus there (to the current one), and closing them gives it back to EN:
-  // a focused link that turns inert would drop the focus to the page.
+  // focus there (to the current one); closing gives it back to EN first
+  // (see LanguageToggle).
   useEffect(() => {
     if (langsOpen) langList.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
   }, [langsOpen]);
