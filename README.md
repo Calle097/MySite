@@ -74,9 +74,10 @@ fancier styles hook onto `data-part`, `data-entry`, `data-section` and
 The fancier version's column stays while pages change: the layout draws its
 header and switch, and each page brings its own part (its title and index)
 through the `@column` slot, a parallel route beside the page. Every link
-inside the site is a `SiteLink` (`components/SiteLink.tsx`): a Next `<Link>`
-to a page, so only the page changes, and a plain `<a>` to a file or an
-anchor.
+is a `SiteLink` (`components/SiteLink.tsx`): a Next `<Link>` to a page, so
+only the page changes, and a plain `<a>` for the rest. Files (the CV) and
+other sites (GitHub) open in a new tab, as does a demo's Open link, and
+carry a `NewTabMark` (↗, and words for screen readers).
 
 ## Adding a demo
 
