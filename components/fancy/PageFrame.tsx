@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import { DICTS, LANGUAGES, type Lang } from '@/lib/i18n';
-import { PAGES, isFile, pageHref } from '@/lib/pages';
-import { elsewhere } from '@/lib/site';
-import { NewTabMark } from '../NewTabMark';
-import { SiteLink, opensNewTab } from '../SiteLink';
+import { PAGES, pageHref } from '@/lib/pages';
+import { ElsewhereLinks } from '../ElsewhereLinks';
 import { FancyHeader } from './FancyHeader';
 import { PhoneMenu } from './PhoneMenu';
 import type { ChromeLabels } from './types';
@@ -21,7 +19,7 @@ import { VersionSwitch } from './VersionSwitch';
  */
 export function PageFrame({ lang, column, children }: { lang: Lang; column: ReactNode; children: ReactNode }) {
   const dict = DICTS[lang];
-  const pages = PAGES.map((page) => ({ href: pageHref(lang, page), label: dict.nav[page], file: isFile(page) }));
+  const pages = PAGES.map((page) => ({ href: pageHref(lang, page), label: dict.nav[page] }));
   const homeHref = pageHref(lang, 'home');
   const labels: ChromeLabels = {
     home: dict.nav.home,
@@ -53,12 +51,7 @@ export function PageFrame({ lang, column, children }: { lang: Lang; column: Reac
         <footer className="fc-foot only-fancy">
           <span className="fc-mono">{dict.footer.location}</span>
           <nav className="fc-foot-links" aria-label={dict.footer.elsewhere}>
-            {elsewhere(dict).map(({ href, label }) => (
-              <SiteLink key={href} href={href}>
-                {label}
-                {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
-              </SiteLink>
-            ))}
+            <ElsewhereLinks dict={dict} />
           </nav>
         </footer>
       </div>

@@ -1,6 +1,6 @@
 import { DICTS, type Lang } from '@/lib/i18n';
-import { PAGES, isFile, pageHref } from '@/lib/pages';
-import { SiteLink } from '@/components/SiteLink';
+import { PAGES, pageHref } from '@/lib/pages';
+import { SiteLink, opensNewTab } from '@/components/SiteLink';
 import { NewTabMark } from '@/components/NewTabMark';
 import { SkipLink } from '@/components/SkipLink';
 import { LiquidBackground } from '@/components/fancy/LiquidBackground';
@@ -18,16 +18,16 @@ import { PageFrame } from '@/components/fancy/PageFrame';
  */
 export function NotFoundPage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang];
-  const destinations = PAGES.map((page) => ({
-    href: pageHref(lang, page),
-    name: (
+  const destinations = PAGES.map((page) => {
+    const href = pageHref(lang, page);
+    const name = (
       <>
         {dict.nav[page]}
-        {isFile(page) && <NewTabMark label={dict.nav.newTab} />}
+        {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
       </>
-    ),
-    hint: dict.notFound.hints[page],
-  }));
+    );
+    return { href, name, hint: dict.notFound.hints[page] };
+  });
 
   const hero = (
     <div data-part="hero" className="gutter flex min-h-dvh flex-col justify-center">

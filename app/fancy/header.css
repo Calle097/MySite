@@ -27,13 +27,16 @@
       justify-self: center;
       display: flex;
       gap: 1.25rem;
-      font-size: 0.92rem;
-      color: var(--fc-muted);
     }
 
     /* The pages, in the column or unfolded across the window. */
-    :is(.fc-header-nav, .fc-header-more) a[aria-current='page'] {
-      color: var(--fc-fg);
+    :is(.fc-header-nav, .fc-header-more) {
+      font-size: 0.92rem;
+      color: var(--fc-muted);
+
+      a[aria-current='page'] {
+        color: var(--fc-fg);
+      }
     }
 
     /* Always the last column, so it stays right when the nav folds away. */
@@ -107,8 +110,6 @@
       translate: -50% 0;
       align-items: center;
       gap: 1.5rem;
-      font-size: 0.92rem;
-      color: var(--fc-muted);
       white-space: nowrap;
       visibility: hidden;
     }
@@ -186,7 +187,7 @@
       }
 
       a::before {
-        background: color-mix(in srgb, var(--fc-fg) 40%, transparent);
+        background: var(--fc-pale);
       }
 
       a[aria-current='true']::before {
@@ -236,7 +237,8 @@
         transition: transform 0.7s var(--fc-ease);
       }
 
-      /* The pages slide out after the surface, one by one; they leave together. */
+      /* The pages slide out after the surface, one by one; they leave together.
+         Their transitions list color again: a shorthand replaces base.css's. */
       .fc-header-more {
         transition: visibility 0s linear 0.4s;
 

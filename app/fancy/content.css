@@ -116,7 +116,7 @@
         }
 
         [data-part='title'] {
-          transform: translateX(0.4rem);
+          transform: translateX(var(--fc-nudge));
         }
 
         :is([data-part='when'], [data-part='stack'], [data-part='tech'], .fc-teaser-link) {

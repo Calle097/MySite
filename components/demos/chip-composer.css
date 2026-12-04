@@ -1,5 +1,5 @@
-/* ChipComposer's chips and placeholder. In the components layer, as they
-   were in app/globals.css, so utilities on the same elements still win. */
+/* ChipComposer's chips and placeholder. In the components layer, so
+   utilities on the same elements still win. */
 @layer components {
   .composer-editor[data-empty]::before {
     content: attr(data-placeholder);
@@ -18,7 +18,9 @@
     color: var(--color-brand-accent);
   }
 
-  .composer-chip-x:hover {
-    color: var(--color-foreground);
+  @media (hover: hover) {
+    .composer-chip-x:hover {
+      color: var(--color-foreground);
+    }
   }
 }

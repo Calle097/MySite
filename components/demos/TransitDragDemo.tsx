@@ -26,6 +26,8 @@ const DRAG_PAYLOAD = 'train';
 const TRANSFER_MIN = 15;
 /** Slack between the last morning activity and the train leaving. */
 const BOARDING_MIN = 20;
+/** Where the train starts: after this many of the day's activities. */
+const TRAIN_START = 3;
 
 type Timed = { title: string; minutes: number; start: number; end: number };
 
@@ -53,7 +55,7 @@ function ActivityRow({ activity }: { activity: Timed }) {
 // Strings arrive as a prop from the server page, like ChipComposer's, so the
 // dictionaries stay out of the client bundle.
 export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['transit'] }) {
-  const [trainPosition, setTrainPosition] = useState(3);
+  const [trainPosition, setTrainPosition] = useState(TRAIN_START);
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -62,9 +64,12 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
   const before = recalcTimes(items.slice(0, trainPosition), DAY_START);
   const lastEnd = before.at(-1)?.end;
   const dep = lastEnd === undefined ? DAY_START : lastEnd + BOARDING_MIN;
-  // Arrival derives from the dictionary's own journey length, so the
-  // "1 h 25 min" label and this arithmetic can never disagree.
+  // Arrival derives from the dictionary's own journey length, as the
+  // "1 h 25 min" label does, so the two can never disagree.
   const arr = dep + dict.train.minutes;
+  const journey = dict.train.duration
+    .replace('{h}', String(Math.floor(dict.train.minutes / 60)))
+    .replace('{m}', String(dict.train.minutes % 60));
   const after = recalcTimes(items.slice(trainPosition), arr + TRANSFER_MIN);
 
   const move = (position: number) => {
@@ -105,7 +110,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
           }
           move(position);
         }}
-        className={`my-1 flex items-center justify-center transition-all duration-200 ${
+        className={`my-1 flex items-center justify-center transition-all duration-200 motion-reduce:transition-none ${
           active ? 'h-12 border-2 border-dashed' : dragging ? 'h-6 border border-dashed opacity-60' : 'h-2'
         }`}
         style={{ borderColor: active || dragging ? 'var(--color-brand-accent)' : undefined }}
@@ -168,7 +173,7 @@ export function TransitDragDemo({ strings: dict }: { strings: Dict['demos']['tra
             {dict.train.from} → {dict.train.to}
           </p>
           <p className="font-mono text-xs tabular-nums text-muted-foreground">
-            {fmt(dep)} — {fmt(arr)} · {Math.floor(dict.train.minutes / 60)} h {dict.train.minutes % 60} min
+            {fmt(dep)} — {fmt(arr)} · {journey}
           </p>
         </div>
         {/* aria-disabled, not disabled: a button that becomes disabled drops

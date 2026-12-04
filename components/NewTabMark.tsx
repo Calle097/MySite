@@ -1,6 +1,6 @@
 /**
- * After the name of a link that opens in a new tab (the CV, see SiteLink):
- * ↗ to see, and words for screen readers, which don't say so themselves.
+ * After the name of any link that opens in a new tab (SiteLink decides which
+ * do): ↗ to see, and words for screen readers, which don't say so themselves.
  */
 export function NewTabMark({ label }: { label: string }) {
   return (

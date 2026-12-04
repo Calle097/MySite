@@ -10,8 +10,8 @@ import { CV_PATH } from './site';
 export const PAGES = ['home', 'about', 'playground', 'stack', 'cv'] as const;
 export type Page = (typeof PAGES)[number];
 
-/** The CV is a file: SiteLink opens it in a new tab, and its name carries a
-    NewTabMark. */
+/** The CV is a file, not a page: no sitemap entry. (Being a file, SiteLink
+    also opens it in a new tab.) */
 export const isFile = (page: Page) => page === 'cv';
 
 export function pageHref(lang: Lang, page: Page) {

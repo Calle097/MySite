@@ -66,7 +66,8 @@ first paint by an inline script (`lib/mode.ts`), selects it.
 Both looks render from the same markup, so nothing flashes on load. The
 layout draws every page's frame (`components/fancy/PageFrame.tsx`), which
 plain leaves unstyled; the fancier styles in `app/fancy/` restyle the shared
-markup from their own cascade layer, declared last in `app/globals.css`.
+markup from their own cascade layer, declared in `app/globals.css` after
+Tailwind's (and before the `visibility` layer of `only-plain`/`only-fancy`).
 Markup that only one look shows carries `only-plain` or `only-fancy`. The
 fancier styles hook onto `data-part`, `data-entry`, `data-section` and
 `data-reveal` attributes in the page components.

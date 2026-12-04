@@ -31,7 +31,8 @@
 
     /* Every page's title starts on the same line, whatever its length, so
        changing page keeps it in place. The room above shrinks with the
-       window's height, down to 1rem where space is short. */
+       window's height: about 7rem at 900px tall (where home's title sat when
+       titles were centred), 1rem from about 590px down, 8rem at most. */
     .fc-stage-mid {
       padding: clamp(1rem, 30vh - 10rem, 8rem) 0 2rem;
     }

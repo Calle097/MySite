@@ -2,12 +2,14 @@
    version switch), the content on the right, over a slow light.
 
    It restyles plain's markup. Every rule is scoped to [data-mode='fancy']
-   (lib/mode.ts) and sits in the `fancy` layer, declared last in
-   app/globals.css, so it beats plain styles and utilities by layer order.
+   (lib/mode.ts) and sits in the `fancy` layer, declared in app/globals.css
+   after Tailwind's layers (so it beats plain styles and utilities by layer
+   order) and before `visibility` (so only-plain / only-fancy still win).
 
    One file per part, in cascade order: within the layer later files win
-   ties, so keep the order. A part's own motion ends its file, behind the
-   reduced-motion gate.
+   ties, so keep the order. A part's own motion (anything that moves, grows
+   or turns) ends its file, behind the reduced-motion gate; colour and fade
+   transitions are not motion and stay with their rules.
      base        view transition, tokens, page, label, links that brighten,
                  dashed links, mask edge
      layout      the column and the content
@@ -22,7 +24,7 @@
      narrow      below 900px: one column, the phone bar
      phone-menu  the phone menu
      motion      what runs across parts: the arrival fade, the rising line,
-                 scroll reveals */
+                 scroll reveals (the crop marks' draw-in among them) */
 
 @import './fancy/base.css';
 @import './fancy/layout.css';

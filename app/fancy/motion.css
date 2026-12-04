@@ -93,7 +93,7 @@
         }
 
         [data-reveal='mask']:not([data-shown]) [data-line] > span {
-          transform: translateY(108%);
+          transform: var(--fc-below-edge);
         }
 
         [data-reveal='rise']:not([data-shown]) {

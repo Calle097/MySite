@@ -11,7 +11,9 @@
 
 import { EASE, circleFrames, reducedMotion } from './motion';
 
-export const MODE_KEY = 'site-mode';
+const MODE_KEY = 'site-mode';
+/** How long the circle takes to switch the version, in ms. */
+const CIRCLE_MS = 800;
 export const MODE_EVENT = 'site:mode';
 
 export const MODE_SCRIPT = `(function(){try{
@@ -65,7 +67,7 @@ export async function switchMode(x: number, y: number) {
     const reveal = html.animate(
       { clipPath: toFancy ? circle : [...circle].reverse() },
       {
-        duration: 800,
+        duration: CIRCLE_MS,
         easing: EASE,
         // Holds the last frame until the transition ends; otherwise the
         // shrunk picture flashes back to full size for one frame.

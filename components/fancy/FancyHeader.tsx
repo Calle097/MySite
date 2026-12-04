@@ -7,7 +7,7 @@ import { NAME } from '@/lib/site';
 import { MODE_EVENT } from '@/lib/mode';
 import { stagger } from '@/lib/motion';
 import { NewTabMark } from '../NewTabMark';
-import { SiteLink } from '../SiteLink';
+import { SiteLink, opensNewTab } from '../SiteLink';
 import { LanguageList, LanguageToggle } from './LanguageList';
 import { NavLink } from './NavLink';
 import type { ChromeLabels, PageLink } from './types';
@@ -19,7 +19,7 @@ import type { ChromeLabels, PageLink } from './types';
  * Menu grows the header sideways across the whole window (app/fancy.css),
  * with the pages in the middle; EN opens the language list under the line.
  * Both close on Escape (the list first), on a click outside, when the
- * window changes size (the measurements no longer hold), when the version
+ * window changes width (the measurements no longer hold), when the version
  * changes, and when the page does: the header stays while pages change (the
  * layout draws it). A link in it closes them at once.
  */
@@ -52,7 +52,7 @@ export function FancyHeader({
   // The list's links turn inert as it closes: a focused one would drop the
   // focus to the page, so it goes back to EN first.
   const closeLangs = () => {
-    langButton.current?.focus();
+    langButton.current?.focus({ preventScroll: true });
     setLangsOpen(false);
   };
 
@@ -81,17 +81,24 @@ export function FancyHeader({
         closeLangs();
       } else {
         setExtended(false);
-        menuButton.current?.focus();
+        menuButton.current?.focus({ preventScroll: true });
       }
+    };
+    // Only a new width moves the column's edge: a phone's or tablet's bars
+    // sliding away on scroll change the height alone, and must not close
+    // what is open under the finger.
+    const width = innerWidth;
+    const onResize = () => {
+      if (innerWidth !== width) closeBoth();
     };
     document.addEventListener('pointerdown', onPointerDown);
     addEventListener('keydown', onKeyDown);
-    addEventListener('resize', closeBoth);
+    addEventListener('resize', onResize);
     addEventListener(MODE_EVENT, closeBoth);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       removeEventListener('keydown', onKeyDown);
-      removeEventListener('resize', closeBoth);
+      removeEventListener('resize', onResize);
       removeEventListener(MODE_EVENT, closeBoth);
     };
   }, [extended, langsOpen]);
@@ -100,7 +107,7 @@ export function FancyHeader({
     links.map((l, i) => (
       <NavLink key={l.href} href={l.href} style={staggered ? stagger(i) : undefined} onClick={closeBoth}>
         {l.label}
-        {l.file && <NewTabMark label={labels.newTab} />}
+        {opensNewTab(l.href) && <NewTabMark label={labels.newTab} />}
       </NavLink>
     ));
 

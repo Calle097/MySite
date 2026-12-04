@@ -1,6 +1,7 @@
 import { DICTS, type Lang } from '@/lib/i18n';
-import { PAGES, isFile, pageHref } from '@/lib/pages';
-import { NAME, elsewhere } from '@/lib/site';
+import { PAGES, pageHref } from '@/lib/pages';
+import { NAME } from '@/lib/site';
+import { ElsewhereLinks } from './ElsewhereLinks';
 import { LangSwitcher } from './LangSwitcher';
 import { NewTabMark } from './NewTabMark';
 import { MobileMenu } from './MobileMenu';
@@ -30,12 +31,15 @@ export function SiteChrome({
   const dict = DICTS[lang];
 
   // Plain labels its pages as paths. The name is the way home.
-  const pageLinks = PAGES.filter((page) => page !== 'home').map((page) => (
-    <SiteLink key={page} href={pageHref(lang, page)} className="transition-colors hover:text-brand-accent">
-      /{page}
-      {isFile(page) && <NewTabMark label={dict.nav.newTab} />}
-    </SiteLink>
-  ));
+  const pageLinks = PAGES.filter((page) => page !== 'home').map((page) => {
+    const href = pageHref(lang, page);
+    return (
+      <SiteLink key={page} href={href} className="transition-colors hover:text-brand-accent">
+        /{page}
+        {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
+      </SiteLink>
+    );
+  });
   const settings = (
     <>
       <LangSwitcher lang={lang} />
@@ -75,12 +79,7 @@ export function SiteChrome({
       <footer className="site-chrome only-plain gutter mt-28 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t py-6 label border-secondary-darker text-muted-foreground">
         <span>{dict.footer.location}</span>
         <span className="flex gap-6">
-          {elsewhere(dict).map(({ href, label }) => (
-            <SiteLink key={href} href={href} className="transition-colors hover:text-brand-accent">
-              {label}
-              {opensNewTab(href) && <NewTabMark label={dict.nav.newTab} />}
-            </SiteLink>
-          ))}
+          <ElsewhereLinks dict={dict} className="transition-colors hover:text-brand-accent" />
         </span>
       </footer>
 

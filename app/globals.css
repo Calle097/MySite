@@ -93,8 +93,10 @@
     transition: background-color 0.3s ease;
   }
 
-  .row-hover:hover {
-    background-color: color-mix(in srgb, var(--color-brand-accent) 5%, transparent);
+  @media (hover: hover) {
+    .row-hover:hover {
+      background-color: color-mix(in srgb, var(--color-brand-accent) 5%, transparent);
+    }
   }
 
   /* Title sizes: classes, not inline styles, so the fancier version can

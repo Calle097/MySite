@@ -3,7 +3,7 @@ import { stagger } from '@/lib/motion';
 import { pageHref } from '@/lib/pages';
 import { DEMO_SLUGS } from '@/lib/demos';
 import { twoDigits } from '@/lib/format';
-import { CV_PATH, EMAIL, GITHUB_URL, NAME, SITE_URL } from '@/lib/site';
+import { CV_PATH, EMAIL, GITHUB_URL, MAILTO, NAME, SITE_URL } from '@/lib/site';
 import { CopyEmail } from '@/components/CopyEmail';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { NewTabMark } from '@/components/NewTabMark';
@@ -232,7 +232,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         <SectionHeader index={3} title={section.contact.title} />
         <div data-part="email" data-reveal="rise" className="gutter pt-8 sm:pt-10">
           <a
-            href={`mailto:${EMAIL}`}
+            href={MAILTO}
             className="contact-email group inline-flex items-baseline gap-3 font-semibold tracking-tight underline decoration-transparent underline-offset-8 transition-colors duration-300 hover:decoration-brand-accent"
           >
             {EMAIL}
@@ -245,7 +245,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           </a>
           <span className="fc-actions fc-mono only-fancy">
             <CopyEmail email={EMAIL} copy={dict.contact.copy} copied={dict.contact.copied} />
-            <a href={`mailto:${EMAIL}`}>{dict.contact.write}</a>
+            <a href={MAILTO}>{dict.contact.write}</a>
             <SiteLink href={GITHUB_URL}>
               {dict.footer.github}
               <NewTabMark label={dict.nav.newTab} />

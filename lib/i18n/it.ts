@@ -140,7 +140,7 @@ export const it: Dict = {
         { title: 'Giardino botanico', minutes: 60 },
         { title: 'Terme', minutes: 90 },
       ],
-      train: { from: 'Verona', to: 'Venezia', minutes: 85 },
+      train: { from: 'Verona', to: 'Venezia', minutes: 85, duration: '{h} h {m} min' },
     },
   },
   projects: {

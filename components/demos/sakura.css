@@ -1,5 +1,5 @@
-/* SakuraBadge's falling petals. In the components layer, as they were in
-   app/globals.css, so utilities on the same elements still win. */
+/* SakuraBadge's falling petals. In the components layer, so utilities on
+   the same elements still win. */
 @layer components {
   .sakura-petal {
     animation: sakura-fall 2s ease-in infinite;

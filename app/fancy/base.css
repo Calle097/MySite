@@ -40,6 +40,11 @@
        plain's label markup. */
     --fc-label-size: 0.72rem;
     --fc-label-track: 0.14em;
+    /* The pale line that pointing draws (the languages' dash, the version's
+       underline), and how far a title steps aside on hover (entries, the
+       404's names). */
+    --fc-pale: color-mix(in srgb, var(--fc-fg) 40%, transparent);
+    --fc-nudge: 0.4rem;
 
     /* Plain's colour tokens, retuned: every utility on shared markup
        (text-muted-foreground, border-secondary-darker…) follows. */
@@ -96,9 +101,11 @@
     }
 
     /* Lines that rise from behind a clean edge (the phone menu's pages, the
-       home title's lines): the line clips, its span moves. */
+       home title's lines): the line clips, its span moves. Hidden, the span
+       sits just past the edge: its own height and the 0.1em of room. */
     .fc-mask,
     [data-reveal='mask'] [data-line] {
+      --fc-below-edge: translateY(108%);
       display: block;
       overflow: clip;
       padding-bottom: 0.1em;

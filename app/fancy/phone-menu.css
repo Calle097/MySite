@@ -137,7 +137,7 @@
       .fc-menu {
         /* The rise itself is shared with the home title (motion.css). */
         .fc-mask > span {
-          transform: translateY(108%);
+          transform: var(--fc-below-edge);
           transition-delay: calc(var(--i, 0) * 90ms);
         }
 

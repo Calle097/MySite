@@ -150,6 +150,17 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     return raw.startsWith('@') ? raw.slice(1) : null;
   };
 
+  // Typing and caret moves both follow the query: the palette closes once
+  // the caret has left it (or the @ is gone), and otherwise moves with it.
+  const followQuery = () => {
+    const q = readQuery();
+    if (q === null) closePalette();
+    else {
+      setQuery(q);
+      requestAnimationFrame(updateAnchor);
+    }
+  };
+
   const insertChip = (dest: Destination) => {
     const marker = getMarker();
     const sel = window.getSelection();
@@ -211,7 +222,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     if (open) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setActiveIndex((i) => Math.min(i + 1, results.length - 1));
+        setActiveIndex((i) => Math.max(0, Math.min(i + 1, results.length - 1)));
         return;
       }
       if (e.key === 'ArrowUp') {
@@ -219,10 +230,15 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
         setActiveIndex((i) => Math.max(i - 1, 0));
         return;
       }
-      // Shift+Tab is "leave the field backwards", not "commit".
+      // Enter and Tab pick the highlighted destination. With none to pick,
+      // Tab leaves the field as usual (the palette closes behind it); Enter
+      // still adds no line. Shift+Tab is "leave the field backwards", not
+      // "commit".
       if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+        const pick = results[activeIndex];
+        if (!pick && e.key === 'Tab') return;
         e.preventDefault();
-        if (results[activeIndex]) insertChip(results[activeIndex]);
+        if (pick) insertChip(pick);
         return;
       }
       if (e.key === 'Escape') {
@@ -240,9 +256,9 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
   // updated after every render does that (in a layout effect, so it is current
   // before any event can fire). Declared here, after the functions it
   // captures, so nothing is read before it exists.
-  const latest = useRef({ open, openPalette, closePalette, readQuery });
+  const latest = useRef({ open, openPalette, closePalette, followQuery });
   useLayoutEffect(() => {
-    latest.current = { open, openPalette, closePalette, readQuery };
+    latest.current = { open, openPalette, closePalette, followQuery };
   });
 
   // The @ trigger listens to the native beforeinput: it always reports the
@@ -268,12 +284,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
   useEffect(() => {
     if (!open) return;
 
-    const onSelectionChange = () => {
-      // null: the caret has left the query, so dismiss; otherwise follow it.
-      const q = latest.current.readQuery();
-      if (q === null) latest.current.closePalette();
-      else setQuery(q);
-    };
+    const onSelectionChange = () => latest.current.followQuery();
     const onPointerDown = (e: PointerEvent) => {
       if (!shellRef.current?.contains(e.target as Node)) latest.current.closePalette();
     };
@@ -295,9 +306,10 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     }
   };
 
-  // Leaving the editor (Tab, Shift+Tab) closes the palette. Its options take
-  // the press without the focus, so a pick never blurs; switching to another
-  // window (the document loses focus) keeps it, for when you come back.
+  // Leaving the editor (Tab, Shift+Tab) closes the palette. A press in the
+  // palette never takes the focus (see Palette), so a pick never blurs;
+  // switching to another window (the document loses focus) keeps it, for
+  // when you come back.
   const onBlur = (e: React.FocusEvent) => {
     saveRange();
     if (open && document.hasFocus() && !shellRef.current?.contains(e.relatedTarget as Node | null)) closePalette();
@@ -305,14 +317,7 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
 
   const onInput = () => {
     sync();
-    if (open) {
-      const q = readQuery();
-      if (q === null) closePalette();
-      else {
-        setQuery(q);
-        requestAnimationFrame(updateAnchor);
-      }
-    }
+    if (open) followQuery();
   };
 
   // The chip's × is a real <button>, so Enter/Space fire `click` but never
@@ -372,7 +377,6 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
     editorRef.current.innerHTML = '';
     savedRangeRef.current = null;
     closePalette();
-    setSegments([]);
     editorRef.current.focus();
   };
 
@@ -459,8 +463,10 @@ export function ChipComposer({ strings }: { strings: ComposerStrings }) {
   );
 }
 
-/** The destination list under the caret. Options take the press, not the
-    click, so the editor keeps its selection. */
+/** The destination list under the caret. No press in it takes the focus
+    from the editor, so the caret and its query stay, and an option picks on
+    the press rather than the click. The listbox holds only the options; the
+    no-results line sits outside it. */
 function Palette({
   id,
   optionId,
@@ -484,34 +490,31 @@ function Palette({
 }) {
   return (
     <div
-      id={id}
-      role="listbox"
-      aria-label={label}
       className="absolute z-20 border border-secondary-darker bg-background shadow-2xl"
       style={{ top: anchor.top, left: anchor.left, width: PALETTE_WIDTH }}
+      onMouseDown={(e) => e.preventDefault()}
     >
       {results.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{noResults}</p>}
-      {results.map((d, i) => (
-        <button
-          key={d.id}
-          id={optionId(d.id)}
-          role="option"
-          aria-selected={i === activeIndex}
-          type="button"
-          tabIndex={-1}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            onPick(d);
-          }}
-          onMouseEnter={() => onHover(i)}
-          className="block w-full px-3 py-2 text-left text-sm"
-          style={{
-            background: i === activeIndex ? 'color-mix(in srgb, var(--color-brand-accent) 18%, transparent)' : undefined,
-          }}
-        >
-          {d.name}
-        </button>
-      ))}
+      <div id={id} role="listbox" aria-label={label}>
+        {results.map((d, i) => (
+          <button
+            key={d.id}
+            id={optionId(d.id)}
+            role="option"
+            aria-selected={i === activeIndex}
+            type="button"
+            tabIndex={-1}
+            onMouseDown={() => onPick(d)}
+            onMouseEnter={() => onHover(i)}
+            className="block w-full px-3 py-2 text-left text-sm"
+            style={{
+              background: i === activeIndex ? 'color-mix(in srgb, var(--color-brand-accent) 18%, transparent)' : undefined,
+            }}
+          >
+            {d.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

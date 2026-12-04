@@ -5,7 +5,7 @@ import { pageHref, type Page } from './pages';
 import { NAME, SITE_URL } from './site';
 
 /** OpenGraph's locale for each language. */
-const OG_LOCALE: Record<Lang, string> = { en: 'en', it: 'it_IT' };
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', it: 'it_IT' };
 
 const openGraph = (lang: Lang) => ({ type: 'website' as const, siteName: NAME, locale: OG_LOCALE[lang] });
 

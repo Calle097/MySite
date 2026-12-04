@@ -8,12 +8,15 @@ import { MODE_EVENT } from '@/lib/mode';
 import { EASE, circleFrames, reducedMotion, stagger } from '@/lib/motion';
 import { NAME } from '@/lib/site';
 import { NewTabMark } from '../NewTabMark';
-import { SiteLink } from '../SiteLink';
+import { SiteLink, opensNewTab } from '../SiteLink';
 import { LanguageList, LanguageToggle } from './LanguageList';
 import { NavLink, isCurrentPage } from './NavLink';
 import { SectionList } from './SectionList';
 import type { ChromeLabels, PageLink } from './types';
 import { VersionSwitch } from './VersionSwitch';
+
+/** How long the circle takes to open or close the menu, in ms. */
+const CIRCLE_MS = 650;
 
 /**
  * Narrow screens, and demo pages: one bar (name · Menu) and a full-screen
@@ -55,7 +58,8 @@ export function PhoneMenu({
   const index = usePageIndex();
   const current = useCurrentSection();
 
-  // The circle, from (and back into) the button that opened the menu.
+  // The circle, from (and back into) the button that opened the menu. It
+  // also puts the menu's glow (--ox, --oy) at that button, motion or not.
   const circle = (opening: boolean) => {
     const el = menu.current;
     const from = opener.current;
@@ -71,7 +75,7 @@ export function PhoneMenu({
       { clipPath: opening ? frames : [...frames].reverse() },
       // Closing holds its last frame (nothing) until the menu is hidden;
       // otherwise the whole menu shows again for one frame in between.
-      { duration: 650, easing: EASE, fill: opening ? 'auto' : 'forwards' },
+      { duration: CIRCLE_MS, easing: EASE, fill: opening ? 'auto' : 'forwards' },
     );
   };
 
@@ -140,6 +144,17 @@ export function PhoneMenu({
     return () => cancelAnimationFrame(frame);
   }, [openings]);
 
+  // The languages come before EN ▾ in the menu, so opening them takes the
+  // focus there (to the current one), and closing them gives it back to EN:
+  // a focused link that turns inert would drop the focus to the page.
+  useEffect(() => {
+    if (langsOpen) langList.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+  }, [langsOpen]);
+  const closeLangs = () => {
+    langButton.current?.focus({ preventScroll: true });
+    setLangsOpen(false);
+  };
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -177,20 +192,10 @@ export function PhoneMenu({
   // Going away must not leave the page held.
   useEffect(() => () => holdPage(false), []);
 
-  // The languages come before EN ▾ in the menu, so opening them takes the
-  // focus there (to the current one), and closing them gives it back to EN:
-  // a focused link that turns inert would drop the focus to the page.
-  useEffect(() => {
-    if (langsOpen) langList.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
-  }, [langsOpen]);
-  const closeLangs = () => {
-    langButton.current?.focus({ preventScroll: true });
-    setLangsOpen(false);
-  };
-
-  // A link to this page changes nothing, so it closes the menu itself; so
-  // does the CV, which opens in a new tab and leaves this page as it is.
-  const closeIfHere = (href: string) => (isCurrentPage(pathname, href) ? closeMenu : undefined);
+  // A link that leaves this page as it is closes the menu itself: one to this
+  // page, or one that opens in a new tab (the CV). Any other link changes the
+  // page, and that closes it (above).
+  const closeIfStaying = (href: string) => (isCurrentPage(pathname, href) || opensNewTab(href) ? closeMenu : undefined);
 
   const goToSection = (i: number, e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById(index.items[i].href.slice(1));
@@ -228,7 +233,7 @@ export function PhoneMenu({
         hidden={!open}
       >
         <div className="fc-menu-top">
-          <SiteLink href={homeHref} className="fc-name" onClick={closeIfHere(homeHref)}>
+          <SiteLink href={homeHref} className="fc-name" onClick={closeIfStaying(homeHref)}>
             {NAME}
           </SiteLink>
           <button ref={closeButton} type="button" className="fc-mono" onClick={closeMenu}>
@@ -244,13 +249,13 @@ export function PhoneMenu({
                 <span className="fc-mask">
                   <span style={stagger(i)}>
                     {page.label}
-                    {page.file && <NewTabMark label={labels.newTab} />}
+                    {opensNewTab(page.href) && <NewTabMark label={labels.newTab} />}
                   </span>
                 </span>
               );
               return (
                 <li key={page.href}>
-                  <NavLink href={page.href} onClick={page.file ? closeMenu : closeIfHere(page.href)}>
+                  <NavLink href={page.href} onClick={closeIfStaying(page.href)}>
                     {text}
                   </NavLink>
                 </li>

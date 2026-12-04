@@ -40,6 +40,8 @@ export function RevealObserver() {
             io.unobserve(entry.target);
           }
         },
+        // A little inside the bottom edge: a part rises once it is properly
+        // in view, not at its first pixel.
         { rootMargin: '0px 0px -8% 0px' },
       );
       document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {

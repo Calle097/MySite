@@ -111,9 +111,9 @@ export interface Dict {
       earlier: string;
       later: string;
       activities: { title: string; minutes: number }[];
-      /** In minutes: the "1 h 25 min" label and the arrival time both come
-          from it. */
-      train: { from: string; to: string; minutes: number };
+      /** minutes: the journey's length, which the arrival time and the label
+          both come from; duration: the label's pattern, "{h} h {m} min". */
+      train: { from: string; to: string; minutes: number; duration: string };
     };
   };
   projects: { header: string; items: { title: string; text: string; stack?: string }[] };

@@ -7,8 +7,8 @@ import { reducedMotion } from '@/lib/motion';
 export const ITEM_HEIGHT = 32;
 /** Rows shown per column. */
 export const VISIBLE_ITEMS = 7;
-/** Column header + its bottom rule. */
-export const COLUMN_HEADER_HEIGHT = 34;
+/** The column's header with its rule: py-1.5, a 10px label's line, 1px. */
+export const COLUMN_HEADER_HEIGHT = 28;
 
 /** Stable option ids for aria-activedescendant; the caller's useId prefix
     keeps two pickers on the same page from colliding. */

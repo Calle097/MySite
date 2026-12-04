@@ -69,7 +69,7 @@
 
     @media (hover: hover) {
       .fc-where a:hover .fc-where-name {
-        transform: translateX(0.4rem);
+        transform: translateX(var(--fc-nudge));
       }
     }
   }

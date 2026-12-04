@@ -55,10 +55,11 @@ export function SectionIndex({ label, menuLabel, items }: { label: string; menuL
 }
 
 /**
- * Follows which section is in the middle of the view. The last section may
- * never reach the middle on a short page end, so at the very bottom it is
- * the current one. A section is found by its row's anchor; one that isn't
- * on the page is skipped, and the others keep their own rows.
+ * Follows which section crosses a thin band just above the middle of the
+ * view. The last section may never reach it on a short page end, so at the
+ * very bottom (within 4px) it is the current one. A section is found by its
+ * row's anchor; one that isn't on the page is skipped, and the others keep
+ * their own rows.
  */
 function useSectionSpy(items: readonly IndexItem[]) {
   useEffect(() => {

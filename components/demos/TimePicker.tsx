@@ -35,8 +35,10 @@ export interface TimePickerProps {
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,10 … 55
 const POPOVER_WIDTH = 168;
-/** The hour and minute columns with their headers. */
-const COLUMNS_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS + COLUMN_HEADER_HEIGHT;
+/** The padding above the columns (pt-1.5). */
+const COLUMNS_PADDING = 6;
+/** The columns' row, border-box: its padding, the headers, the lists. */
+const COLUMNS_HEIGHT = COLUMNS_PADDING + COLUMN_HEADER_HEIGHT + ITEM_HEIGHT * VISIBLE_ITEMS;
 /** The "now" / OK row under the columns. Deliberately a touch generous: it
     only feeds the "is there room below?" test, and over-estimating flips the
     popover above the trigger slightly early, which is harmless. Under-
@@ -76,12 +78,13 @@ export function TimePicker({
   const popoverRef = useRef<HTMLDivElement>(null);
   const position = usePopoverPosition(open, triggerRef);
 
-  const [localHour, setLocalHour] = useState(() => (parseHHmm(value) ?? NO_VALUE).h);
-  const [localMinute, setLocalMinute] = useState(() => (parseHHmm(value) ?? NO_VALUE).m);
+  const [localHour, setLocalHour] = useState(NO_VALUE.h);
+  const [localMinute, setLocalMinute] = useState(NO_VALUE.m);
 
   // The staged hour and minute start from the value (or noon, without one):
-  // on every opening, so a pick left without OK is dropped before the
-  // columns show, and whenever the value changes from outside.
+  // on mount and whenever the value changes from outside, and again on
+  // every opening, so a pick left without OK is dropped before the columns
+  // show.
   const stageValue = useCallback(() => {
     const { h, m } = parseHHmm(value) ?? NO_VALUE;
     setLocalHour(h);

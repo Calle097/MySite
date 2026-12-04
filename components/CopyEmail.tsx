@@ -2,29 +2,33 @@
 
 import { useEffect, useState } from 'react';
 
-/** Copies the address to the clipboard and confirms for a moment. */
+/** How long "Copied" shows, in ms. */
+const CONFIRM_MS = 1800;
+
+/** Copies the address to the clipboard and confirms for a moment, counted
+    from the latest copy: each one is stamped, so a second click restarts it. */
 export function CopyEmail({ email, copy, copied }: { email: string; copy: string; copied: string }) {
-  const [done, setDone] = useState(false);
+  const [copiedAt, setCopiedAt] = useState(0);
 
   useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => setDone(false), 1800);
+    if (!copiedAt) return;
+    const t = setTimeout(() => setCopiedAt(0), CONFIRM_MS);
     return () => clearTimeout(t);
-  }, [done]);
+  }, [copiedAt]);
 
   return (
     <button
       type="button"
       onClick={() => {
         navigator.clipboard?.writeText(email).then(
-          () => setDone(true),
+          () => setCopiedAt(Date.now()),
           () => {
             /* clipboard refused (permissions, old browser): the address is right there to select */
           },
         );
       }}
     >
-      <span aria-live="polite">{done ? copied : copy}</span>
+      <span aria-live="polite">{copiedAt ? copied : copy}</span>
     </button>
   );
 }

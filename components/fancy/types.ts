@@ -1,5 +1,5 @@
 /** A link to one of the site's pages (lib/pages.ts). */
-export type PageLink = { href: string; label: string; /** A file, not a page: it opens in a new tab. */ file?: boolean };
+export type PageLink = { href: string; label: string };
 
 /**
  * The words the column's header and the phone menu need, picked from the
