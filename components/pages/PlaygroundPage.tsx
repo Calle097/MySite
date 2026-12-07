@@ -48,7 +48,7 @@ export function PlaygroundPage({ lang }: { lang: Lang }) {
                 <span data-part="tech" className="only-fancy fc-mono">
                   {tech}
                 </span>
-                <p data-demo-links className="label fc-mono mt-6 flex gap-6 text-muted-foreground">
+                <p data-links className="label fc-mono mt-6 flex gap-6 text-muted-foreground">
                   <SiteLink
                     href={src}
                     target="_blank"

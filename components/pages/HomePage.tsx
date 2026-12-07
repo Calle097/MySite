@@ -5,6 +5,7 @@ import { DEMO_SLUGS } from '@/lib/demos';
 import { twoDigits } from '@/lib/format';
 import { CV_PATH, EMAIL, GITHUB_URL, MAILTO, NAME, SITE_URL } from '@/lib/site';
 import { CopyEmail } from '@/components/CopyEmail';
+import { ENTRY, ENTRY_TITLE, ProjectEntry } from '@/components/Entry';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { NewTabMark } from '@/components/NewTabMark';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -55,12 +56,6 @@ function sections(lang: Lang) {
     contact: { id: 'contact', title: dict.contact.header },
   };
 }
-
-/** A row of the work and the projects lists, and its title. Each list adds
-    its own columns from lg. */
-const ENTRY = 'gutter group row-hover grid gap-x-10 gap-y-2 border-b border-secondary-darker py-7 sm:py-8';
-const ENTRY_TITLE =
-  'text-xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 sm:text-2xl';
 
 /** The home page's part of the column: the title and the lines under it
     (plain shows them at the top of the page), then the index. */
@@ -175,25 +170,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         <SectionHeader index={2} title={section.projects.title} />
         <ul>
           {dict.projects.items.map((project, i) => (
-            <li
-              key={project.title}
-              data-entry
-              data-reveal="rise"
-              style={stagger(i)}
-              className={`${ENTRY} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]`}
-            >
-              <h3 data-part="title" className={ENTRY_TITLE}>
-                {project.title}
-              </h3>
-              <div data-part="text" className="lg:pt-0.5">
-                <p className="max-w-[60ch] leading-relaxed text-muted-foreground">{project.text}</p>
-                {project.stack && (
-                  <p data-part="stack" className="mt-3 font-mono text-xs leading-relaxed text-muted-foreground">
-                    {project.stack}
-                  </p>
-                )}
-              </div>
-            </li>
+            <ProjectEntry key={project.title} title={project.title} text={project.text} stack={project.stack} index={i} />
           ))}
         </ul>
       </section>

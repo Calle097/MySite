@@ -1,11 +1,11 @@
 import type { ResolvingMetadata } from 'next';
-import { StackPage } from '@/components/pages/StackPage';
+import { CodePage } from '@/components/pages/CodePage';
 import { pageMetadata } from '@/lib/metadata';
 
 export function generateMetadata(_props: unknown, parent: ResolvingMetadata) {
-  return pageMetadata('en', 'stack', parent);
+  return pageMetadata('it', 'code', parent);
 }
 
-export default function Stack() {
-  return <StackPage lang="en" />;
+export default function Code() {
+  return <CodePage lang="it" />;
 }

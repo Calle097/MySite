@@ -1,4 +1,5 @@
 import type { DemoSlug } from '../demos';
+import type { OpenSourceSlug } from '../open-source';
 import { en } from './en';
 import { it } from './it';
 
@@ -45,7 +46,7 @@ export interface Dict {
   /** The site's, and the home page's, description in search results. */
   description: string;
   /** The other pages' descriptions in search results and link previews. */
-  pageDescriptions: { about: string; playground: string; stack: string };
+  pageDescriptions: { about: string; playground: string; code: string };
   hero: {
     line1: string;
     line2: string;
@@ -121,12 +122,17 @@ export interface Dict {
       each part its own section, under its title. open: the fancier
       home's way to the About page, "{open} →". */
   about: { title: string; open: string; parts: { title: string; text: string }[] };
-  stack: {
+  /** The Code page: the blurb is "{sourcePre} {sourceLabel}.", the label
+      linking to GitHub. */
+  code: {
     title: string;
     sourcePre: string;
     sourceLabel: string;
-    /** An item is the same in both versions, or (the JavaScript line) one
-        text per version. */
+    /** The first section: the projects made public, keyed by slug (order and
+        links from lib/open-source.ts). link: each one's "Source ↗". */
+    openSource: { title: string; link: string; items: Record<OpenSourceSlug, { title: string; text: string }> };
+    /** The sections about this site. An item is the same in both versions,
+        or (the JavaScript line) one text per version. */
     sections: { title: string; items: (string | { plain: string; fancier: string })[] }[];
     aiLine: string;
   };
@@ -140,7 +146,7 @@ export interface Dict {
     title: string;
     where: string;
     /** playground counts the demos. */
-    hints: { home: string; about: string; playground: string; stack: string; cv: string };
+    hints: { home: string; about: string; playground: string; code: string; cv: string };
   };
   /** Page names in words (plain's header uses /paths), and the parts of the
       fancier version's menu and index. */
@@ -148,7 +154,7 @@ export interface Dict {
     home: string;
     about: string;
     playground: string;
-    stack: string;
+    code: string;
     cv: string;
     menu: string;
     close: string;

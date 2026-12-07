@@ -7,7 +7,7 @@ import { CV_PATH } from './site';
  * header, the fancier version's header and phone menu, the 404's "where to
  * go") is built from this one, so a new page is added here once.
  */
-export const PAGES = ['home', 'about', 'playground', 'stack', 'cv'] as const;
+export const PAGES = ['home', 'about', 'playground', 'code', 'cv'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** The CV is a file, not a page: no sitemap entry. (Being a file, SiteLink

@@ -1,7 +1,12 @@
 @layer fancy {
-  /* --- Pages: stack, about, 404 ------------------------------------------ */
+  /* --- Pages: code, about, 404 ------------------------------------------- */
   [data-mode='fancy'] {
-    /* Stack: one short fact per row, larger than body text; plain's dash
+    /* Code: a project's links, under what it is built with. */
+    [data-part='open-source'] [data-links] {
+      margin-top: 0.9rem;
+    }
+
+    /* Code: one short fact per row, larger than body text; plain's dash
        before it is plain only. */
     [data-part='fact'] {
       padding: 1.05rem 0 1.15rem;

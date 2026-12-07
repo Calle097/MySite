@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { stagger } from '@/lib/motion';
 
 /**
- * The top of a page with a plain title: About, Stack, Playground. Plain
+ * The top of a page with a plain title: About, Code, Playground. Plain
  * shows the title and the blurb; the fancier version puts all of it in its
  * column, with `place` (fancier only) as the small line under it, and
  * raises each in turn as the page arrives (data-reveal, as the entries).

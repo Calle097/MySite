@@ -14,8 +14,8 @@ export const it: Dict = {
     about:
       'Dagli studi di cinema alla programmazione. Il primo lavoro tra frontend e QA, oggi da freelance, le lingue che parlo e cosa mi piace nel tempo libero.',
     playground: `Cose semplici che ho costruito e che volevo mostrare. ${DEMO_COUNT} demo interattive da provare nel browser, dalle card guidate dallo scroll a un time picker.`,
-    stack:
-      'Come è fatto e ospitato questo sito. Next.js in file statici su un piccolo server che gestisco io, due lingue senza librerie i18n e nessun tracciamento.',
+    code:
+      "Il codice che ho reso pubblico. Un'estensione di Chrome che scarica video con yt-dlp. Come è fatto e ospitato questo sito, senza tracciamento.",
   },
   hero: {
     line1: 'Sviluppatore frontend',
@@ -144,7 +144,7 @@ export const it: Dict = {
     },
   },
   projects: {
-    header: 'Progetti recenti',
+    header: 'Lavori recenti',
     items: [
       {
         title: 'Piattaforma per pianificare viaggi',
@@ -184,31 +184,45 @@ export const it: Dict = {
       },
     ],
   },
-  stack: {
-    title: 'Come è fatto questo sito',
-    sourcePre: 'Il codice sorgente è',
+  code: {
+    title: 'Progetti',
+    sourcePre: 'Quello che ho reso pubblico, questo sito compreso. Il codice è',
     sourceLabel: 'su GitHub',
+    openSource: {
+      title: 'Open source',
+      link: 'Codice',
+      items: {
+        'media-download-extension': {
+          title: 'Media Download Extension',
+          text: "Un'estensione di Chrome per Windows che scarica video o audio con yt-dlp da una pagina o da un link. Utile soprattutto sui siti che non offrono un modo semplice per scaricare, come YouTube o X. Le estensioni non possono avviare programmi, quindi un piccolo helper in Python avvia yt-dlp tramite native messaging e rimanda l'avanzamento all'icona e al pannello dell'estensione. Annullare un download ferma tutti i processi avviati da yt-dlp e cancella solo i file parziali che ha scritto. L'URL arriva a yt-dlp dallo standard input e mai dalla riga di comando. Così una pagina web non può trasformarlo in un comando.",
+        },
+      },
+    },
     sections: [
       {
-        title: 'Stack',
+        title: 'Questo sito',
         items: [
-          'Next.js 15, export statico. Servito come semplici file',
-          'React 19, TypeScript, Tailwind CSS 4',
-          'Framer Motion, solo per il playground',
-          'Inglese e italiano senza librerie i18n: un albero di route statiche per lingua, dizionari in TypeScript e un piccolo script che rileva la lingua e ricorda la scelta',
+          'Next.js 15 con export statico, quindi il server distribuisce solo file',
+          'React 19, TypeScript e Tailwind CSS 4. Framer Motion solo in una demo del playground',
+          'Inglese e italiano senza librerie i18n. Un albero di route statiche per lingua, dizionari tipizzati e un piccolo script che sceglie la lingua e la ricorda',
+          'Le due versioni sono lo stesso HTML. Un attributo cambia gli stili e quella animata disegna la sua luce con WebGL',
+          'Versioni esatte per ogni dipendenza e script di installazione disattivati',
         ],
       },
       {
         title: 'Hosting',
         items: [
-          'Un piccolo VPS gestito da me, Caddy in Docker, DNS su Cloudflare',
-          'Build e deploy automatici con GitHub Actions a ogni push',
+          'Un piccolo VPS gestito da me. Caddy in Docker e Cloudflare davanti',
+          'GitHub Actions fa la build a ogni push su main e copia i file sul server con rsync. Sul server non si compila niente',
+          "Actions fissate all'hash del commit. Dependabot propone gli aggiornamenti una volta al mese e solo per release uscite da almeno due settimane",
         ],
       },
       {
         title: 'Privacy',
         items: [
           'Niente analytics, cookie o script di tracciamento da parte mia. Il traffico passa da Cloudflare, che tiene i suoi log di base',
+          'La lingua e la versione scelte restano nel localStorage del browser. Niente cookie',
+          'I font arrivano da questo sito, quindi il browser non contatta mai Google',
           {
             plain:
               'Questa versione funziona anche senza JavaScript, playground escluso. Quella animata no: luce, menu e movimento ne hanno bisogno.',
@@ -227,10 +241,10 @@ export const it: Dict = {
     title: 'Pagina non trovata.',
     where: 'Da dove ripartire',
     hints: {
-      home: 'Esperienza, progetti, contatti',
+      home: 'Esperienza, lavori, contatti',
       about: 'La storia per intero',
       playground: `${DEMO_COUNT} demo interattive`,
-      stack: 'Come è fatto questo sito',
+      code: 'Open source e come è fatto questo sito',
       cv: 'Il PDF',
     },
   },
@@ -238,7 +252,7 @@ export const it: Dict = {
     home: 'Home',
     about: 'Chi sono',
     playground: 'Playground',
-    stack: 'Stack',
+    code: 'Progetti',
     cv: 'CV',
     menu: 'Menu',
     close: 'Chiudi',

@@ -100,23 +100,11 @@
 
       /* The caption takes its own row (so what it's built with and the
          links share the next), its text kept to a reading width. */
-      > p:not([data-demo-links]) {
+      > p:not([data-links]) {
         flex-basis: 100%;
         max-width: none;
         margin: 0 0 0.5rem;
         padding-right: max(0px, calc(100% - 58ch));
-      }
-    }
-
-    /* A row of .fc-mono labels. */
-    [data-demo-links] {
-      display: flex;
-      gap: 1.25rem;
-      margin: 0;
-
-      a {
-        text-decoration: none;
-        color: var(--fc-muted);
       }
     }
 

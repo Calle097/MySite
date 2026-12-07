@@ -111,8 +111,9 @@
     }
 
     /* Muted links that brighten when pointed at: the dashed lists below,
-       the header's pages and EN ▾, the version switch, the footer's and the
-       demos' links. Each part sets its colour and its current state. */
+       the header's pages and EN ▾, the version switch, the footer's links
+       and the rows of links (content.css). Each part sets its colour and
+       its current state. */
     :is(
         .fc-sections a,
         .fc-langs a,
@@ -122,7 +123,7 @@
         .fc-lang-toggle,
         .fc-version-option,
         .fc-foot-links a,
-        [data-demo-links] a
+        [data-links] a
       ) {
       transition: color 0.3s ease;
 

@@ -129,6 +129,19 @@
       }
     }
 
+    /* A row of .fc-mono links in an entry: a demo's, a project's. Each
+       page sets the room above it. */
+    [data-links] {
+      display: flex;
+      gap: 1.25rem;
+      margin: 0;
+
+      a {
+        text-decoration: none;
+        color: var(--fc-muted);
+      }
+    }
+
     /* A paragraph at reading size: the About page's parts, and its first
        part again on the home page. */
     .fc-lead {

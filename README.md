@@ -30,6 +30,7 @@ pnpm type-check
 - `lib/i18n/` — `en.ts`, `it.ts`, and the `Dict` type they both satisfy
 - `lib/pages.ts` — the page list every menu and the sitemap are built from
 - `lib/demos.ts` — the demo registry (slugs, frame heights, source links)
+- `lib/open-source.ts` — the Code page's projects (slugs, repositories, stack lines)
 - `lib/mode.ts` — the switch between the two versions
 - `lib/site.ts` — the site's origin, name, email and links
 - `app/(en)/not-found/` — the 404 page, a real route rather than Next's

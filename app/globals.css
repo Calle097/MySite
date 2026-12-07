@@ -105,7 +105,7 @@
     font-size: clamp(2.25rem, 4.5vw, 4.25rem);
   }
 
-  /* The title of the other pages (about, playground, stack). */
+  /* The title of the other pages (about, playground, code). */
   .page-title {
     font-size: clamp(2rem, 3.6vw, 3.25rem);
   }
