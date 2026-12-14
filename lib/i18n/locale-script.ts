@@ -10,7 +10,9 @@ import { LANG_KEY, type Lang } from './index';
  * Caddy serves under any mistyped path, /it/… included, and redirecting
  * those would loop.
  *
- * Italian tree: a saved 'en' goes to the English page.
+ * Italian tree: a saved 'en' goes to the English page. The path keeps one
+ * leading slash: from /it//other.site what is left would be //other.site,
+ * which the browser reads as another site.
  */
 export const LOCALE_SCRIPT: Record<Lang, string> = {
   en: `(function(){try{
@@ -24,7 +26,7 @@ location.replace('/it'+(path==='/'?'/':path)+location.search+location.hash);}
 var path=location.pathname;
 if(path.indexOf('/it/demos')===0)return;
 if(localStorage.getItem('${LANG_KEY}')==='en'){
-var n=path.replace(/^\\/it(\\/|$)/,'/');
-location.replace((n||'/')+location.search+location.hash);}
+var n=path.replace(/^\\/it(\\/|$)/,'/').replace(/^\\/+/,'/');
+location.replace(n+location.search+location.hash);}
 }catch(e){}})();`,
 };
