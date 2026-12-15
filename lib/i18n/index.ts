@@ -128,12 +128,23 @@ export interface Dict {
     title: string;
     sourcePre: string;
     sourceLabel: string;
-    /** The first section: the projects made public, keyed by slug (order and
-        links from lib/open-source.ts). link: each one's "Source ↗". */
-    openSource: { title: string; link: string; items: Record<OpenSourceSlug, { title: string; text: string }> };
-    /** The sections about this site. An item is the same in both versions,
-        or (the JavaScript line) one text per version. */
-    sections: { title: string; items: (string | { plain: string; fancier: string })[] }[];
+    /** The projects, one section each, keyed by slug (order, repository and
+        stack line from lib/open-source.ts). link: each one's "Source ↗".
+        A part is a paragraph, under its title if it has one; `versions`
+        ends it with the text that differs between plain and the fancier
+        one (the JavaScript line). */
+    openSource: {
+      link: string;
+      items: Record<
+        OpenSourceSlug,
+        {
+          title: string;
+          parts: { title?: string; text: string; versions?: { plain: string; fancier: string } }[];
+        }
+      >;
+    };
+    /** How it was built: under the title in the fancier column, at the
+        page's end in plain. */
     aiLine: string;
   };
   /** text/back: plain's line. title/where/hints: the fancier version's

@@ -15,7 +15,7 @@ export const en: Dict = {
       'From film studies to programming. My first job in frontend and QA, what I do now as a freelancer, the languages I speak and what I like outside work.',
     playground: `Simple things I built and wanted to show. ${DEMO_COUNT} live demos to try in the browser, from scroll-driven cards to a time picker.`,
     code:
-      "Code I've made public. A Chrome extension that downloads video with yt-dlp. How this site is built and hosted, with no tracking.",
+      'Code I want to share. A Chrome extension that downloads video with yt-dlp. How this site is built and hosted, with no tracking.',
   },
   hero: {
     line1: 'Frontend developer',
@@ -186,52 +186,44 @@ export const en: Dict = {
   },
   code: {
     title: 'Code',
-    sourcePre: "What I've made public, this site included. The code is",
+    sourcePre: 'What I want to share, this site included. The code is',
     sourceLabel: 'on GitHub',
     openSource: {
-      title: 'Open source',
       link: 'Source',
       items: {
         'media-download-extension': {
           title: 'Media Download Extension',
-          text: "A Chrome extension for Windows that downloads video or audio with yt-dlp from a page or a link. Mostly useful on sites with no easy way to download, like YouTube or X. Extensions can't start programs, so a small Python helper runs yt-dlp over native messaging and sends its progress back to the extension's icon and panel. Cancelling stops every process yt-dlp started and deletes only the partial files it wrote. The URL reaches yt-dlp on standard input and never on a command line, so a web page can't turn it into a command.",
+          parts: [
+            {
+              text: "A Chrome extension for Windows that downloads video or audio with yt-dlp from a page or a link. Mostly useful on sites with no easy way to download, like YouTube or X. Extensions can't start programs, so a small Python helper runs yt-dlp over native messaging and sends its progress back to the extension's icon and panel. Cancelling stops every process yt-dlp started and deletes only the partial files it wrote. The URL reaches yt-dlp on standard input and never on a command line, so a web page can't turn it into a command.",
+            },
+          ],
+        },
+        'this-site': {
+          title: 'This site',
+          parts: [
+            {
+              title: 'Build',
+              text: 'A static export of Next.js, so the server only hands out files. English and Italian work without an i18n library. Each language has its own static route tree and typed dictionaries. A small script picks the language and remembers it. Both versions are the same HTML. One attribute switches the styles and the fancier one draws its light with WebGL. Framer Motion is used only in one playground demo. Every dependency is pinned to an exact version and install scripts are turned off.',
+            },
+            {
+              title: 'Hosting',
+              text: "A small VPS I manage myself. Caddy in Docker serves the files and there's no app server or database. Cloudflare sits in front. GitHub Actions builds the site on every push to main and copies it to the server with rsync. The server never builds anything. The upload runs in two passes. New scripts and styles go up first and the pages after them. Old files are removed only at the end. That way a page never points at a file that isn't there yet. Scripts and styles are cached for a year because a changed file gets a new name. Pages are checked again on every visit so a new version shows up right away. Security headers keep the site on HTTPS, allow scripts only from this site and stop other sites from framing it. Actions are pinned to commit hashes and the deploy job can only read the repository. Dependabot suggests updates once a month and only for releases at least two weeks old.",
+            },
+            {
+              title: 'Privacy',
+              text: "No analytics, cookies, or tracking scripts on my side. Traffic passes through Cloudflare, which keeps its own basic logs. Language and version choices stay in your browser's localStorage. Fonts are served from this site, so the browser never contacts Google.",
+              versions: {
+                plain:
+                  'This version works without JavaScript, except for the playground. The fancier one needs it for the light, the menu and the motion.',
+                fancier:
+                  'The plain version works without JavaScript, except for the playground. This one needs it for the light, the menu and the motion.',
+              },
+            },
+          ],
         },
       },
     },
-    sections: [
-      {
-        title: 'This site',
-        items: [
-          'Next.js 15 as a static export, so the server only hands out files',
-          'React 19, TypeScript and Tailwind CSS 4. Framer Motion only in one playground demo',
-          'English and Italian without an i18n library. One static route tree per language, typed dictionaries and a small script that picks the language and remembers it',
-          'Both versions are the same HTML. One attribute switches the styles and the fancier one draws its light with WebGL',
-          'Exact versions for every dependency and install scripts turned off',
-        ],
-      },
-      {
-        title: 'Hosting',
-        items: [
-          'A small VPS I manage myself. Caddy in Docker and Cloudflare in front',
-          'GitHub Actions builds the site on every push to main and copies it to the server with rsync. The server never builds anything',
-          'Actions pinned to commit hashes. Dependabot suggests updates once a month and only for releases at least two weeks old',
-        ],
-      },
-      {
-        title: 'Privacy',
-        items: [
-          'No analytics, cookies, or tracking scripts on my side. Traffic passes through Cloudflare, which keeps its own basic logs',
-          "Language and version choices stay in your browser's localStorage. No cookies",
-          'Fonts are served from this site, so the browser never contacts Google',
-          {
-            plain:
-              'This version works without JavaScript, except for the playground. The fancier one needs it for the light, the menu and the motion.',
-            fancier:
-              'The plain version works without JavaScript, except for the playground. This one needs it for the light, the menu and the motion.',
-          },
-        ],
-      },
-    ],
     aiLine: 'Built with help from Claude Code, reviewed line by line',
   },
   notFound: {
@@ -244,7 +236,7 @@ export const en: Dict = {
       home: 'Work, projects, contact',
       about: 'The longer story',
       playground: `${DEMO_COUNT} live demos`,
-      code: 'Open source and how this site is built',
+      code: 'Code I want to share',
       cv: 'The PDF',
     },
   },

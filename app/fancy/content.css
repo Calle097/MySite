@@ -89,14 +89,6 @@
         color: var(--fc-muted);
       }
 
-      [data-part='stack'] {
-        margin-top: 0.9rem;
-        font-size: var(--fc-label-size);
-        letter-spacing: var(--fc-label-track);
-        line-height: 1.7;
-        text-transform: uppercase;
-      }
-
       /* Text and labels change colour on hover (below). */
       :is(p, a, [data-part='when'], [data-part='tech'], .fc-teaser-text) {
         transition: color 0.5s ease;
@@ -129,8 +121,18 @@
       }
     }
 
-    /* A row of .fc-mono links in an entry: a demo's, a project's. Each
-       page sets the room above it. */
+    /* What a project is built with: in its entry on home, under its parts
+       on the Code page. */
+    [data-part='stack'] {
+      margin-top: 0.9rem;
+      font-size: var(--fc-label-size);
+      letter-spacing: var(--fc-label-track);
+      line-height: 1.7;
+      text-transform: uppercase;
+    }
+
+    /* A row of .fc-mono links: a demo's, a project's. Each page sets the
+       room above it. */
     [data-links] {
       display: flex;
       gap: 1.25rem;

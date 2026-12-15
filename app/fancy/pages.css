@@ -1,21 +1,18 @@
 @layer fancy {
   /* --- Pages: code, about, 404 ------------------------------------------- */
   [data-mode='fancy'] {
-    /* Code: a project's links, under what it is built with. */
-    [data-part='open-source'] [data-links] {
-      margin-top: 0.9rem;
-    }
+    /* Code: each part of a project is an entry, so the wrapper plain pads
+       steps aside; a part with no title starts with its text. Under the
+       parts, what it is built with and the link to its code. */
+    [data-part='project-body'] {
+      padding: 0;
 
-    /* Code: one short fact per row, larger than body text; plain's dash
-       before it is plain only. */
-    [data-part='fact'] {
-      padding: 1.05rem 0 1.15rem;
-      color: var(--fc-fg);
-      font-size: clamp(1.05rem, 1.2vw, 1.2rem);
-      line-height: 1.5;
+      [data-entry] > [data-part='text']:first-child {
+        margin-top: 0;
+      }
 
-      > [aria-hidden] {
-        display: none;
+      > [data-links] {
+        margin-top: 0.9rem;
       }
     }
 
@@ -23,7 +20,6 @@
        each part's paragraph is a lead (content.css), kept to a short
        measure. */
     [data-part='about-text'] {
-      max-width: none;
       margin: 0;
       padding: 0;
       color: var(--fc-fg);

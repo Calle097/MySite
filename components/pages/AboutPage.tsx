@@ -15,15 +15,15 @@ export function AboutColumn({ lang }: { lang: Lang }) {
 }
 
 /**
- * Plain: the title and the text as one block. The fancier version gives
- * each part its own section under its title (fancier only), so the page has
- * an index like the others.
+ * Plain: the title and the text as one block, gutter to gutter. The
+ * fancier version gives each part its own section under its title (fancier
+ * only), so the page has an index like the others.
  */
 export function AboutPage({ lang }: { lang: Lang }) {
   const ids = sections(lang).map((s) => s.id);
 
   return (
-    <div data-part="about-text" className="gutter rise mt-8 max-w-[58ch] space-y-5 leading-relaxed text-muted-foreground">
+    <div data-part="about-text" className="gutter rise mt-8 space-y-5 leading-relaxed text-muted-foreground">
       {DICTS[lang].about.parts.map((part, i) => (
         <section key={part.title} id={ids[i]} data-section>
           <SectionHeader title={part.title} className="only-fancy" />

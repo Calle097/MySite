@@ -15,7 +15,7 @@ export const it: Dict = {
       'Dagli studi di cinema alla programmazione. Il primo lavoro tra frontend e QA, oggi da freelance, le lingue che parlo e cosa mi piace nel tempo libero.',
     playground: `Cose semplici che ho costruito e che volevo mostrare. ${DEMO_COUNT} demo interattive da provare nel browser, dalle card guidate dallo scroll a un time picker.`,
     code:
-      "Il codice che ho reso pubblico. Un'estensione di Chrome che scarica video con yt-dlp. Come è fatto e ospitato questo sito, senza tracciamento.",
+      "Il codice che voglio condividere. Un'estensione di Chrome che scarica video con yt-dlp. Come è fatto e ospitato questo sito, senza tracciamento.",
   },
   hero: {
     line1: 'Sviluppatore frontend',
@@ -186,52 +186,44 @@ export const it: Dict = {
   },
   code: {
     title: 'Progetti',
-    sourcePre: 'Quello che ho reso pubblico, questo sito compreso. Il codice è',
+    sourcePre: 'Quello che voglio condividere, questo sito compreso. Il codice è',
     sourceLabel: 'su GitHub',
     openSource: {
-      title: 'Open source',
       link: 'Codice',
       items: {
         'media-download-extension': {
           title: 'Media Download Extension',
-          text: "Un'estensione di Chrome per Windows che scarica video o audio con yt-dlp da una pagina o da un link. Utile soprattutto sui siti che non offrono un modo semplice per scaricare, come YouTube o X. Le estensioni non possono avviare programmi, quindi un piccolo helper in Python avvia yt-dlp tramite native messaging e rimanda l'avanzamento all'icona e al pannello dell'estensione. Annullare un download ferma tutti i processi avviati da yt-dlp e cancella solo i file parziali che ha scritto. L'URL arriva a yt-dlp dallo standard input e mai dalla riga di comando. Così una pagina web non può trasformarlo in un comando.",
+          parts: [
+            {
+              text: "Un'estensione di Chrome per Windows che scarica video o audio con yt-dlp da una pagina o da un link. Utile soprattutto sui siti che non offrono un modo semplice per scaricare, come YouTube o X. Le estensioni non possono avviare programmi, quindi un piccolo helper in Python avvia yt-dlp tramite native messaging e rimanda l'avanzamento all'icona e al pannello dell'estensione. Annullare un download ferma tutti i processi avviati da yt-dlp e cancella solo i file parziali che ha scritto. L'URL arriva a yt-dlp dallo standard input e mai dalla riga di comando. Così una pagina web non può trasformarlo in un comando.",
+            },
+          ],
+        },
+        'this-site': {
+          title: 'Questo sito',
+          parts: [
+            {
+              title: 'Struttura',
+              text: 'Un export statico di Next.js, quindi il server distribuisce solo file. Inglese e italiano funzionano senza librerie i18n. Ogni lingua ha il suo albero di route statiche e i suoi dizionari tipizzati. Un piccolo script sceglie la lingua e la ricorda. Le due versioni sono lo stesso HTML. Un attributo cambia gli stili e quella animata disegna la sua luce con WebGL. Framer Motion è usato solo in una demo del playground. Ogni dipendenza ha una versione esatta e gli script di installazione sono disattivati.',
+            },
+            {
+              title: 'Hosting',
+              text: "Un piccolo VPS gestito da me. Caddy in Docker serve i file e non ci sono né server applicativi né database. Davanti c'è Cloudflare. GitHub Actions fa la build a ogni push su main e copia i file sul server con rsync. Sul server non si compila niente. Il caricamento avviene in due passaggi. Prima salgono i nuovi script e stili e poi le pagine. I file vecchi vengono cancellati solo alla fine. Così una pagina non punta mai a un file che non c'è ancora. Script e stili restano in cache per un anno perché un file modificato prende un nome nuovo. Le pagine vengono ricontrollate a ogni visita e una nuova versione si vede subito. Gli header di sicurezza tengono il sito su HTTPS, accettano script solo da questo sito e impediscono ad altri siti di incorporarlo. Le Actions sono fissate all'hash del commit e il job di deploy può solo leggere il repository. Dependabot propone gli aggiornamenti una volta al mese e solo per release uscite da almeno due settimane.",
+            },
+            {
+              title: 'Privacy',
+              text: 'Niente analytics, cookie o script di tracciamento da parte mia. Il traffico passa da Cloudflare, che tiene i suoi log di base. La lingua e la versione scelte restano nel localStorage del browser. I font arrivano da questo sito, quindi il browser non contatta mai Google.',
+              versions: {
+                plain:
+                  'Questa versione funziona anche senza JavaScript, playground escluso. Quella animata no: luce, menu e movimento ne hanno bisogno.',
+                fancier:
+                  'La versione semplice funziona anche senza JavaScript, playground escluso. Questa no: luce, menu e movimento ne hanno bisogno.',
+              },
+            },
+          ],
         },
       },
     },
-    sections: [
-      {
-        title: 'Questo sito',
-        items: [
-          'Next.js 15 con export statico, quindi il server distribuisce solo file',
-          'React 19, TypeScript e Tailwind CSS 4. Framer Motion solo in una demo del playground',
-          'Inglese e italiano senza librerie i18n. Un albero di route statiche per lingua, dizionari tipizzati e un piccolo script che sceglie la lingua e la ricorda',
-          'Le due versioni sono lo stesso HTML. Un attributo cambia gli stili e quella animata disegna la sua luce con WebGL',
-          'Versioni esatte per ogni dipendenza e script di installazione disattivati',
-        ],
-      },
-      {
-        title: 'Hosting',
-        items: [
-          'Un piccolo VPS gestito da me. Caddy in Docker e Cloudflare davanti',
-          'GitHub Actions fa la build a ogni push su main e copia i file sul server con rsync. Sul server non si compila niente',
-          "Actions fissate all'hash del commit. Dependabot propone gli aggiornamenti una volta al mese e solo per release uscite da almeno due settimane",
-        ],
-      },
-      {
-        title: 'Privacy',
-        items: [
-          'Niente analytics, cookie o script di tracciamento da parte mia. Il traffico passa da Cloudflare, che tiene i suoi log di base',
-          'La lingua e la versione scelte restano nel localStorage del browser. Niente cookie',
-          'I font arrivano da questo sito, quindi il browser non contatta mai Google',
-          {
-            plain:
-              'Questa versione funziona anche senza JavaScript, playground escluso. Quella animata no: luce, menu e movimento ne hanno bisogno.',
-            fancier:
-              'La versione semplice funziona anche senza JavaScript, playground escluso. Questa no: luce, menu e movimento ne hanno bisogno.',
-          },
-        ],
-      },
-    ],
     aiLine: "Costruito con l'aiuto di Claude Code, rivisto riga per riga",
   },
   notFound: {
@@ -244,7 +236,7 @@ export const it: Dict = {
       home: 'Esperienza, lavori, contatti',
       about: 'La storia per intero',
       playground: `${DEMO_COUNT} demo interattive`,
-      code: 'Open source e come è fatto questo sito',
+      code: 'Il codice che voglio condividere',
       cv: 'Il PDF',
     },
   },

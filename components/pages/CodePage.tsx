@@ -1,23 +1,17 @@
 import { DICTS, type Lang } from '@/lib/i18n';
-import { sectionId } from '@/lib/format';
+import { stagger } from '@/lib/motion';
 import { OPEN_SOURCE, OPEN_SOURCE_SLUGS } from '@/lib/open-source';
 import { GITHUB_URL } from '@/lib/site';
-import { ProjectEntry } from '@/components/Entry';
 import { NewTabMark } from '@/components/NewTabMark';
 import { SiteLink } from '@/components/SiteLink';
 import { PageHero } from '@/components/PageHero';
 import { SectionHeader } from '@/components/SectionHeader';
 import { PageColumn } from '@/components/fancy/PageColumn';
 
-/** The sections, their anchors from the English titles: the open source
-    projects, then the ones about this site. */
+/** One section per project, its anchor the project's slug. */
 function sections(lang: Lang) {
-  const { code } = DICTS[lang];
-  const en = DICTS.en.code;
-  return [
-    { id: sectionId(en.openSource.title), title: code.openSource.title },
-    ...code.sections.map((s, i) => ({ id: sectionId(en.sections[i].title), title: s.title })),
-  ];
+  const { items } = DICTS[lang].code.openSource;
+  return OPEN_SOURCE_SLUGS.map((slug) => ({ id: slug, title: items[slug].title }));
 }
 
 /** The title and the link to GitHub; the fancier version adds how it was
@@ -44,68 +38,59 @@ export function CodeColumn({ lang }: { lang: Lang }) {
 }
 
 /**
- * Plain: the title and the link to GitHub, the open source projects as
- * rows (as home's projects, with a link to each one's code), then each
- * section about this site as a list, the line about how it was built at the
- * end. The fancier version puts that line in the column under the title and
- * shows the lists as rows (data-part="fact"). One item differs between the
- * versions (the JavaScript line): it carries one text per version.
+ * One section per project: its parts (a paragraph each, under its title if
+ * it has one), then what it is built with and the link to its code. Plain
+ * runs all of it gutter to gutter and ends the page with how it was built,
+ * which the fancier version shows in its column; there each part is an
+ * entry. A part's `versions` end it with one text per version.
  */
 export function CodePage({ lang }: { lang: Lang }) {
   const dict = DICTS[lang];
   const { openSource } = dict.code;
-  const [projects, ...site] = sections(lang);
 
   return (
     <>
-      <section id={projects.id} data-section data-part="open-source" className="mt-14 sm:mt-16">
-        <SectionHeader index={1} title={projects.title} />
-        <ul>
-          {OPEN_SOURCE_SLUGS.map((slug, i) => {
-            const { title, text } = openSource.items[slug];
-            const { repo, stack } = OPEN_SOURCE[slug];
-            return (
-              <ProjectEntry key={slug} title={title} text={text} stack={stack} index={i}>
-                <p data-links className="label fc-mono mt-4 flex gap-6 text-muted-foreground">
-                  <SiteLink href={repo} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
-                    {openSource.link}
-                    <NewTabMark label={dict.nav.newTab} />
-                  </SiteLink>
-                </p>
-              </ProjectEntry>
-            );
-          })}
-        </ul>
-      </section>
-
-      {dict.code.sections.map((s, i) => (
-        <section key={s.title} id={site[i].id} data-section className="mt-14 sm:mt-16">
-          <SectionHeader index={i + 2} title={s.title} />
-          <ul className="gutter max-w-3xl space-y-2.5 pt-5 leading-relaxed">
-            {s.items.map((item) => (
-              <li
-                key={typeof item === 'string' ? item : item.plain}
-                data-entry
-                data-part="fact"
-                data-reveal="rise"
-                className="flex gap-4"
-              >
-                <span aria-hidden className="text-brand-accent">
-                  —
-                </span>
-                {typeof item === 'string' ? (
-                  <span>{item}</span>
-                ) : (
-                  <>
-                    <span className="only-plain">{item.plain}</span>
-                    <span className="only-fancy">{item.fancier}</span>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {OPEN_SOURCE_SLUGS.map((slug, i) => {
+        const { title, parts } = openSource.items[slug];
+        const { repo, stack } = OPEN_SOURCE[slug];
+        return (
+          <section key={slug} id={slug} data-section data-part="project" className="mt-14 sm:mt-16">
+            <SectionHeader index={i + 1} title={title} />
+            <div data-part="project-body" className="gutter pt-7 sm:pt-8">
+              <div className="space-y-6">
+                {parts.map((part, j) => (
+                  <div key={j} data-entry data-reveal="rise" style={stagger(j)}>
+                    {part.title && (
+                      <h3 data-part="title" className="mb-2 font-semibold">
+                        {part.title}
+                      </h3>
+                    )}
+                    <p data-part="text" className="leading-relaxed text-muted-foreground">
+                      {part.text}
+                      {part.versions && (
+                        <>
+                          {' '}
+                          <span className="only-plain">{part.versions.plain}</span>
+                          <span className="only-fancy">{part.versions.fancier}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p data-part="stack" className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+                {stack}
+              </p>
+              <p data-links className="label fc-mono mt-4 flex gap-6 text-muted-foreground">
+                <SiteLink href={repo} className="underline underline-offset-4 transition-colors hover:text-brand-accent">
+                  {openSource.link}
+                  <NewTabMark label={dict.nav.newTab} />
+                </SiteLink>
+              </p>
+            </div>
+          </section>
+        );
+      })}
 
       <p className="only-plain gutter mt-16 label text-muted-foreground">{dict.code.aiLine}</p>
     </>

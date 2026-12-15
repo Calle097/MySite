@@ -138,21 +138,17 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section id={section.work.id} data-section data-part="work" className="mt-20 sm:mt-28">
         <SectionHeader index={1} title={section.work.title} />
         <ul>
+          {/* From lg the dates sit over the title, and the text starts level
+              with the title, as in the project rows. */}
           {dict.work.items.map((w, i) => (
-            <li
-              key={w.title}
-              data-entry
-              data-reveal="rise"
-              style={stagger(i)}
-              className={`${ENTRY} lg:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.3fr)]`}
-            >
-              <span data-part="when" className="label lg:pt-1.5 text-muted-foreground">
+            <li key={w.title} data-entry data-reveal="rise" style={stagger(i)} className={ENTRY}>
+              <span data-part="when" className="label text-muted-foreground">
                 {w.where}
               </span>
-              <h3 data-part="title" className={ENTRY_TITLE}>
+              <h3 data-part="title" className={`${ENTRY_TITLE} lg:col-start-1`}>
                 {w.title}
               </h3>
-              <p data-part="text" className="max-w-[55ch] leading-relaxed lg:pt-0.5 text-muted-foreground">
+              <p data-part="text" className="leading-relaxed lg:col-start-2 lg:row-start-2 lg:pt-0.5 text-muted-foreground">
                 {w.text}
               </p>
             </li>
